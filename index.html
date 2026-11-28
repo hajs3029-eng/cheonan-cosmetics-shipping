@@ -85,7 +85,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .status-marker.normal{background:#079638; background-color:#079638}
 .status-marker.check{background:#f5a400; background-color:#f5a400}
 .status-marker.stop{background:#ed3030; background-color:#ed3030}
-.status-marker.multiline{white-space:normal;line-height:1.02;flex-direction:column;gap:0;padding:1px 3px;}
+.status-marker.multiline{white-space:normal;line-height:1.02;flex-direction:column;gap:0;padding:2px 4px;letter-spacing:-.25px;}
 .status-list{display:grid;gap:8px}
 .status-list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid #c5d8f2;background:#f7faff;border-radius:10px;padding:12px;text-align:left;cursor:pointer;color:#17365e}
 .status-list-item b{display:block}
@@ -112,7 +112,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.7</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.8</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -320,8 +320,11 @@ function renderEquipmentMarkers(){
    if(e.id==='BS-01'){label='B/S<br>(박스 소터)';multiline=true;}
    const floorWidth=layer.clientWidth||layer.parentElement.clientWidth||600;
    const longestLine=multiline?Math.max(...label.split('<br>').map(t=>[...t].length)):[...label].length;
-   const available=Math.max(24, floorWidth*p.w/100-10);
-   const fittedFont=Math.max(6,Math.min(10,available/Math.max(1,longestLine)*1.55));
+   const targetFont=(e.id==='3F-CONT-01'||e.id==='1F-CONT-01')?7:
+                    (e.id==='3F-VT-02'||e.id==='3F-VT-01'||e.id==='1F-VT-02'||e.id==='1F-VT-01')?6:
+                    e.id==='BS-01'?8:10;
+   const available=Math.max(20, floorWidth*p.w/100-12);
+   const fittedFont=Math.max(4.5,Math.min(targetFont,available/Math.max(1,longestLine)*0.88));
    return `<button type="button" class="status-marker ${cls}${multiline?' multiline':''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;font-size:${fittedFont.toFixed(1)}px" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
   }).join('');
  });
