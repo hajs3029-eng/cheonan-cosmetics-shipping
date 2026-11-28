@@ -80,8 +80,8 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .kpi-click:hover{transform:translateY(-2px);box-shadow:0 5px 14px #1a4b8a25}
 .kpi-click:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 .floor{isolation:isolate}
-.marker-layer{z-index:5;position:absolute;inset:0;pointer-events:none;z-index:4}
- .status-marker{background-color:#079447;position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 4px;border:1.5px solid #fff;border-radius:999px;transform:translate(-50%,-50%);box-shadow:0 1px 3px #001b3d55;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(6px,.72vw,10px);line-height:1;font-weight:900;white-space:nowrap;text-align:center;overflow:hidden;letter-spacing:-.35px;text-overflow:clip}
+.marker-layer{position:absolute;inset:0;pointer-events:none;z-index:8}
+ .status-marker{background-color:#079447;position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 4px;border:1.5px solid #fff;border-radius:999px;transform:translate(-50%,-50%);background-color:#079638;box-shadow:0 1px 3px #001b3d55;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(6px,.72vw,10px);line-height:1;font-weight:900;white-space:nowrap;text-align:center;overflow:hidden;letter-spacing:-.35px;text-overflow:clip}
 .status-marker.normal{background:#079638!important;background-color:#079638!important;opacity:1}
 .status-marker.check{background:#f5a400!important;background-color:#f5a400!important;opacity:1}
 .status-marker.stop{background:#ed3030!important;background-color:#ed3030!important;opacity:1}
@@ -112,7 +112,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.3</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.4</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -298,15 +298,15 @@ const markerPositions={
  'DPS-03':{x:50.7123,y:34.8772,w:9.4,h:5.2},
  'DPS-02':{x:50.5698,y:42.2991,w:9.4,h:5.2},
  'DPS-01':{x:50.8832,y:50.7254,w:9.4,h:5.2},
-  '3F-CONT-01':{x:71,y:62.5,w:10.5,h:8.0},
-  '3F-VT-02':{x:80,y:62.5,w:10.5,h:8.0},
-  '3F-VT-01':{x:89,y:62.5,w:10.5,h:8.0},
+  '3F-CONT-01':{x:70,y:62.5,w:8.2,h:8.0},
+  '3F-VT-02':{x:80,y:62.5,w:8.2,h:8.0},
+  '3F-VT-01':{x:90,y:62.5,w:8.2,h:8.0},
  'LCV-xx':{x:32.6211,y:75.0558,w:12.5,h:6.0},
  'BCV-xx':{x:8.5,y:25.0,w:13.0,h:6.0},
   'BS-01':{x:39.2877,y:28.0,w:13.0,h:9.0},
-  '1F-CONT-01':{x:71,y:38.2,w:10.5,h:8.0},
-  '1F-VT-02':{x:80,y:38.2,w:10.5,h:8.0},
-  '1F-VT-01':{x:89,y:38.2,w:10.5,h:8.0}
+  '1F-CONT-01':{x:70,y:38.2,w:8.2,h:8.0},
+  '1F-VT-02':{x:80,y:38.2,w:8.2,h:8.0},
+  '1F-VT-01':{x:90,y:38.2,w:8.2,h:8.0}
 };
 function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
