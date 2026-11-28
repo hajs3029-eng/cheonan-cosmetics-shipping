@@ -59,6 +59,9 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#087d35;color:white;padding:12px 22px;border-radius:30px;box-shadow:0 5px 18px #0002;display:none;z-index:40;font-weight:900}.toast.show{display:block}
 @media(max-width:1100px){.layout{grid-template-columns:1fr}.side{min-height:420px}.history-btn{margin-top:20px}.filters{grid-template-columns:1fr 1fr}.kpi{padding:12px}.kpi strong{font-size:22px}}
 @media(max-width:650px){
+ header{position:relative}
+ .system{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+
  header{padding:0 9px;height:auto;min-height:64px;gap:5px}
  .brand{font-size:clamp(11px,2.35vw,14px);gap:6px;flex:0 1 38%;min-width:0;white-space:nowrap;letter-spacing:-.8px}
  .brand .mark{width:32px;height:32px;flex:0 0 32px}
@@ -112,7 +115,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.12</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.13</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
