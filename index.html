@@ -112,7 +112,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.9</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.1</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -187,8 +187,8 @@ const SUPABASE_CONFIG = { url: "", anonKey: "" };
 const equipment = [
  {floor:'3층',id:'PS-02',name:'P/S 2호기'},{floor:'3층',id:'PS-01',name:'P/S 1호기'},
  {floor:'3층',id:'DPS-04',name:'DPS 4호기'},{floor:'3층',id:'DPS-03',name:'DPS 3호기'},{floor:'3층',id:'DPS-02',name:'DPS 2호기'},{floor:'3층',id:'DPS-01',name:'DPS 1호기'},
- {floor:'3층',id:'LCV-xx',name:'대량투입 C/V (구간 번호 미확정)'},{floor:'3층',id:'3F-CONT-01',code:'CONT-01',name:'연속반송기'},{floor:'3층',id:'3F-VT-02',code:'VT-02',name:'수직반송기 2호기'},{floor:'3층',id:'3F-VT-01',code:'VT-01',name:'수직반송기 1호기'},
- {floor:'1층',id:'BCV-xx',code:'BCV-xx',name:'박스이송 C/V (구간 번호 미확정)'},{floor:'1층',id:'BS-01',code:'BS-01',name:'B/S (박스 소터)'},{floor:'1층',id:'1F-CONT-01',code:'CONT-01',name:'연속반송기'},{floor:'1층',id:'1F-VT-02',code:'VT-02',name:'수직반송기 2호기'},{floor:'1층',id:'1F-VT-01',code:'VT-01',name:'수직반송기 1호기'}
+ {floor:'3층',id:'LCV-xx',name:'대량투입 C/V'},{floor:'3층',id:'3F-CONT-01',code:'CONT-01',name:'연속반송기'},{floor:'3층',id:'3F-VT-02',code:'VT-02',name:'수직반송기 2호기'},{floor:'3층',id:'3F-VT-01',code:'VT-01',name:'수직반송기 1호기'},
+ {floor:'1층',id:'BCV-xx',name:'박스이송 C/V'},{floor:'1층',id:'BS-01',code:'BS-01',name:'B/S (박스 소터)'},{floor:'1층',id:'1F-CONT-01',code:'CONT-01',name:'연속반송기'},{floor:'1층',id:'1F-VT-02',code:'VT-02',name:'수직반송기 2호기'},{floor:'1층',id:'1F-VT-01',code:'VT-01',name:'수직반송기 1호기'}
 ];
 const key='cheonan_shipping_monitor_v1';
 let state=JSON.parse(localStorage.getItem(key)||'{}');
@@ -290,6 +290,7 @@ function clock(){document.getElementById('clock').textContent=now().toLocaleStri
 setInterval(clock,1000);clock();
 function resetSorterIfNeeded(){let d=now();let today=dateKey(d);let effective=new Date(d);if(d.getHours()<7)effective.setDate(effective.getDate()-1);let target=dateKey(effective);if(state.sorter.day!==target){state.sorter={done:false,day:target};save();}}
 function getStatus(e){return state.statuses[e.id]||'정상'}
+function displayEquipmentCode(e){return (e.id==='LCV-xx'||e.id==='BCV-xx')?'':(e.code||e.id)}
 const markerPositions={
  'PS-02':{x:20.1994,y:38.8393,w:9.0,h:5.5},
  'PS-01':{x:28.7179,y:38.8393,w:9.0,h:5.5},
@@ -297,15 +298,15 @@ const markerPositions={
  'DPS-03':{x:50.7123,y:34.8772,w:9.4,h:5.2},
  'DPS-02':{x:50.5698,y:42.2991,w:9.4,h:5.2},
  'DPS-01':{x:50.8832,y:50.7254,w:9.4,h:5.2},
-  '3F-CONT-01':{x:70.9402,y:60.1,w:10.5,h:8.0},
-  '3F-VT-02':{x:79.4587,y:58.75,w:10.5,h:8.0},
-  '3F-VT-01':{x:88.0342,y:59.2,w:10.5,h:8.0},
+  '3F-CONT-01':{x:68,y:60.1,w:11.5,h:8.0},
+  '3F-VT-02':{x:81,y:60.1,w:11.5,h:8.0},
+  '3F-VT-01':{x:94,y:60.1,w:11.5,h:8.0},
  'LCV-xx':{x:32.6211,y:75.0558,w:12.5,h:6.0},
  'BCV-xx':{x:8.5,y:25.0,w:13.0,h:6.0},
   'BS-01':{x:39.2877,y:28.0,w:13.0,h:9.0},
-  '1F-CONT-01':{x:72.5071,y:36.95,w:10.5,h:8.0},
-  '1F-VT-02':{x:82.4217,y:36.28,w:10.5,h:8.0},
-  '1F-VT-01':{x:91.7379,y:36.22,w:10.5,h:8.0}
+  '1F-CONT-01':{x:68,y:36.95,w:11.5,h:8.0},
+  '1F-VT-02':{x:81,y:36.95,w:11.5,h:8.0},
+  '1F-VT-01':{x:94,y:36.95,w:11.5,h:8.0}
 };
 function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
@@ -323,8 +324,8 @@ function renderEquipmentMarkers(){
    const targetFont=(e.id==='3F-CONT-01'||e.id==='1F-CONT-01')?6:
                     (e.id==='3F-VT-02'||e.id==='3F-VT-01'||e.id==='1F-VT-02'||e.id==='1F-VT-01')?6:
                     e.id==='BS-01'?8:10;
-   const available=Math.max(20, floorWidth*p.w/100-12);
-   const fittedFont=Math.max(4.5,Math.min(targetFont,available/Math.max(1,longestLine)*0.88));
+   const available=Math.max(20, floorWidth*p.w/100-8);
+   const fittedFont=Math.max(4.5,Math.min(targetFont,available/Math.max(1,longestLine)*0.95));
    return `<button type="button" class="status-marker ${cls}${multiline?' multiline':''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;font-size:${fittedFont.toFixed(1)}px" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
   }).join('');
  });
@@ -333,14 +334,14 @@ function showStatusList(status){
  let list=equipment.filter(e=>getStatus(e)===status);
  document.getElementById('statusListTitle').textContent=status==='중지'?'가동 중지 설비':'점검 · 정비 설비';
  document.getElementById('statusListSub').textContent=`현재 ${list.length}건 · 설비를 누르면 상태 변경 화면으로 이동해.`;
- document.getElementById('statusListItems').innerHTML=list.length?list.map(e=>`<button class="status-list-item" onclick="closeModal('statusListModal');selectEquipment('${e.id}')"><span><b>${e.name}</b><small>${e.floor} · ${e.code||e.id}</small></span><span class="status-pill ${status==='중지'?'s-red':'s-yellow'}">${statusLabel(status)}</span></button>`).join(''):'<div class="empty">현재 해당 상태의 설비가 없습니다.</div>';
+ document.getElementById('statusListItems').innerHTML=list.length?list.map(e=>`<button class="status-list-item" onclick="closeModal('statusListModal');selectEquipment('${e.id}')"><span><b>${e.name}</b><small>${e.floor}${displayEquipmentCode(e)?' · '+displayEquipmentCode(e):''}</small></span><span class="status-pill ${status==='중지'?'s-red':'s-yellow'}">${statusLabel(status)}</span></button>`).join(''):'<div class="empty">현재 해당 상태의 설비가 없습니다.</div>';
  document.getElementById('statusListModal').classList.add('show');
 }
 function updateKpis(){let c={정상:0,점검:0,중지:0};equipment.forEach(e=>c[getStatus(e)]++);document.getElementById('normalCount').textContent=`${c.정상} 건`;document.getElementById('yellowCount').textContent=`${c.점검} 건`;document.getElementById('redCount').textContent=`${c.중지} 건`;}
 function refreshSorter(){resetSorterIfNeeded();let card=document.getElementById('sorterCard');card.classList.toggle('done',state.sorter.done);document.getElementById('sorterText').textContent=state.sorter.done?'당일 소터작업 완료':'완료 전';document.getElementById('sorterSub').textContent=state.sorter.done?'완료 처리됨 · 다시 누르면 취소':'B/S 클릭 후 완료 처리';}
-function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${e.code||e.id} · ${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
+function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${displayEquipmentCode(e)?displayEquipmentCode(e)+' · ':''}${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
 function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':'가동 중지'}
-function selectEquipment(id){selectedEquip=equipment.find(e=>e.id===id);closeModal('equipmentModal');document.getElementById('selectedEquipment').value=`${selectedEquip.floor} · ${selectedEquip.name} (${selectedEquip.code||selectedEquip.id})`;document.getElementById('newStatus').value=getStatus(selectedEquip);document.getElementById('workText').value='';document.getElementById('operator').value='';updateReasonLabel();document.getElementById('statusModal').classList.add('show');}
+function selectEquipment(id){selectedEquip=equipment.find(e=>e.id===id);closeModal('equipmentModal');document.getElementById('selectedEquipment').value=`${selectedEquip.floor} · ${selectedEquip.name}${displayEquipmentCode(selectedEquip)?' ('+displayEquipmentCode(selectedEquip)+')':''}`;document.getElementById('newStatus').value=getStatus(selectedEquip);document.getElementById('workText').value='';document.getElementById('operator').value='';updateReasonLabel();document.getElementById('statusModal').classList.add('show');}
 function updateReasonLabel(){let s=document.getElementById('newStatus').value;let prev=getStatus(selectedEquip);let label=s==='중지'?'고장 내용 (필수)':(prev==='중지'&&s==='정상'?'복구 내용 (필수)':'작업 내용');document.getElementById('reasonLabel').textContent=label;document.getElementById('workText').placeholder=label+'을(를) 입력해 주세요.';}
 function saveStatus(){let next=document.getElementById('newStatus').value,prev=getStatus(selectedEquip),detail=document.getElementById('workText').value.trim();let required=next==='중지'||(prev==='중지'&&next==='정상');if(next===prev){alert('현재와 동일한 상태입니다.');return;}if(required&&!detail){alert('상세 내용을 입력하셔야 저장할 수 있습니다.');return;}if(!detail)detail=next==='점검'?'점검 / 정비 상태로 변경':'';let type=next==='중지'?'가동 중지':next==='점검'?'점검 / 정비':'정상 복구';let log={id:Date.now(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.code||selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type,detail,operator:document.getElementById('operator').value.trim()};log.eventId=makeEventId();state.statuses[selectedEquip.id]=next;state.logs.unshift(log);save();persistEquipmentStatus(selectedEquip.id,next,log);closeModal('statusModal');updateKpis();renderEquipmentMarkers();showToast(selectedEquip.name+' 상태가 변경되었습니다.');}
 function toggleSorter(){
