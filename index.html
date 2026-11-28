@@ -144,12 +144,34 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .history-btn{height:52px;font-size:18px}
  .connection-lines{font-size:11px}
 }
+
+/* v1.3.20: desktop dashboard layout (mobile v1.3.19 layout preserved) */
+@media(min-width:1101px){
+ main{padding:22px 28px 30px;max-width:2000px}
+ .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+ .kpi{height:94px;border-radius:16px}
+ .kpi-label{font-size:19px}
+ .kpi-label i{width:15px;height:15px;flex-basis:15px}
+ .kpi strong{font-size:30px}
+ .layout{grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+ .floors{padding:16px}
+ .section-title{font-size:26px;margin-bottom:14px}
+ .floor{margin-bottom:16px}
+ .sorter-panel{position:sticky;top:18px;margin-top:0;min-height:340px;padding:20px}
+ .sorter-panel h3{font-size:26px;margin-bottom:22px}
+ .sorter{padding:17px;gap:14px}
+ .sorter b{font-size:20px}
+ .sorter small{font-size:14px}
+ .resetnote{font-size:13px}
+ .history-btn{height:58px;font-size:20px;margin-top:auto}
+}
+
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.19</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.20</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
