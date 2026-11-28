@@ -182,7 +182,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .floor{margin-bottom:12px}
  .floor-tag{font-size:21px;padding:8px 16px}
 }
-/* v1.3.25: 작업 진행 표시등 및 이력 메뉴 개선 */
+/* v1.3.26: 작업 진행 표시등 및 이력 메뉴 개선 */
 @media(min-width:1101px){
  main{max-width:2600px;padding:12px 16px 16px}
  .home-view{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto;column-gap:14px;row-gap:10px;align-items:stretch}
@@ -227,7 +227,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .side{padding:7px 10px}
 }
 
-/* v1.3.25: 상단 상태요약 + 좌측 작업흐름 + 우측 대형 도면 통합 레이아웃 */
+/* v1.3.26: 상단 상태요약 + 좌측 작업흐름 + 우측 대형 도면 통합 레이아웃 */
 @media(min-width:1101px){
  .home-view{display:block}
  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
@@ -294,12 +294,33 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .workflow-note{font-size:12px;line-height:1.55;color:#536984;border-top:1px solid #d6e3f8;padding-top:13px;margin:14px 2px 16px}
 @media(prefers-reduced-motion:reduce){.workflow-item.state-active .workflow-light{animation:none;opacity:1}}
 
+
+/* v1.3.26: PC/TV 설비 도면 세로 확대 */
+@media(min-width:1101px){
+ .floors{align-items:stretch}
+ .floor{
+   height:clamp(430px, calc(100dvh - 300px), 650px);
+   min-height:430px;
+   display:flex;
+   align-items:stretch;
+   justify-content:stretch;
+ }
+ .floor img{
+   display:block;
+   width:100%;
+   height:100%;
+   max-width:100%;
+   object-fit:fill;
+   flex:1 1 auto;
+ }
+}
+
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.25</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.26</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -312,9 +333,9 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
   <aside class="side sorter-panel">
    <h3>소터작업</h3>
    <div class="workflow-list" aria-label="출하 작업 진행 상태">
-    <div class="workflow-item state-idle" id="morningWorkflow"><span class="workflow-light" aria-hidden="true"></span><b>오전 작업 진행 중</b></div>
-    <button type="button" class="workflow-item state-idle" id="mainWorkflow" onclick="startMainWork()" disabled><span class="workflow-light" aria-hidden="true"></span><b>메인작업 진행 중</b></button>
-    <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()" disabled><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b></button>
+    <div class="workflow-item state-idle" id="morningWorkflow"><span class="workflow-light" aria-hidden="true"></span><b>오전 작업</b></div>
+    <button type="button" class="workflow-item state-idle" id="mainWorkflow" onclick="startMainWork()"><span class="workflow-light" aria-hidden="true"></span><b>메인 작업</b></button>
+    <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()"><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b></button>
    </div>
    <p class="workflow-note">평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
    <button class="history-btn" onclick="showHistory()">◷ 이력 조회</button>
@@ -569,9 +590,13 @@ function refreshWorkflow(){
  const morningState=!w.morningStarted?'idle':(w.mainStarted?'done':'active');
  const mainState=!w.mainStarted?'idle':(w.shipmentDone?'done':'active');
  const shipmentState=w.shipmentDone?'done':'idle';
- [[morning,morningState],[main,mainState],[shipment,shipmentState]].forEach(([el,stateName])=>{el.classList.remove('state-idle','state-active','state-done');el.classList.add('state-'+stateName);});
- main.disabled=!w.morningStarted||w.mainStarted;
- shipment.disabled=!w.mainStarted||w.shipmentDone;
+ [[morning,morningState],[main,mainState],[shipment,shipmentState]].forEach(([el,stateName])=>{
+   el.classList.remove('state-idle','state-active','state-done');
+   el.classList.add('state-'+stateName);
+ });
+ // 단계 버튼은 언제든 클릭해 확인 팝업을 띄울 수 있도록 비활성화하지 않습니다.
+ main.disabled=!!w.mainStarted;
+ shipment.disabled=!!w.shipmentDone;
 }
 function addWorkflowLog(type,detail,prev,status){
  const log={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev,status,type,detail,operator:''};
@@ -584,17 +609,30 @@ async function persistWorkflowLog(log){
 }
 function startMainWork(){
  ensureWorkflowDay();
- if(!state.workflow.morningStarted){showToast('오전 작업이 시작된 후 진행할 수 있습니다.');return;}
  if(state.workflow.mainStarted)return;
  if(!confirm('메인작업을 진행하시겠습니까?'))return;
- state.workflow.mainStarted=true;save();addWorkflowLog('메인작업 시작','메인작업 진행 시작','오전 작업 진행 중','메인작업 진행 중');refreshWorkflow();showToast('메인작업이 시작되었습니다.');
+ // 메인작업을 시작하면 오전 작업은 선행 완료(점등)로 처리합니다.
+ if(!state.workflow.morningStarted){
+   state.workflow.morningStarted=true;
+ }
+ state.workflow.mainStarted=true;
+ save();
+ addWorkflowLog('메인작업 시작','메인작업 진행 시작','오전 작업 진행 중','메인작업 진행 중');
+ refreshWorkflow();
+ showToast('메인작업이 시작되었습니다.');
 }
 function completeShipment(){
  ensureWorkflowDay();
- if(!state.workflow.mainStarted){showToast('메인작업 시작 후 완료 처리할 수 있습니다.');return;}
  if(state.workflow.shipmentDone)return;
  if(!confirm('당일 출하작업을 완료하였습니까?'))return;
- state.workflow.shipmentDone=true;save();addWorkflowLog('당일 출하작업 완료','당일 출하작업 완료 처리','메인작업 진행 중','당일 출하작업 완료');refreshWorkflow();showToast('당일 출하작업이 완료되었습니다.');
+ // 출하작업 단계 선택 시 이전 단계는 점등, 현재 단계는 점멸로 표시합니다.
+ if(!state.workflow.morningStarted)state.workflow.morningStarted=true;
+ if(!state.workflow.mainStarted)state.workflow.mainStarted=true;
+ state.workflow.shipmentDone=true;
+ save();
+ addWorkflowLog('당일 출하작업 진행','당일 출하작업 진행 시작','메인작업 진행 중','당일 출하작업 완료');
+ refreshWorkflow();
+ showToast('당일 출하작업 단계가 시작되었습니다.');
 }
 function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${displayEquipmentCode(e)?displayEquipmentCode(e)+' · ':''}${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
 function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':'가동 중지'}
