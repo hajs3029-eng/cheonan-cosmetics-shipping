@@ -182,7 +182,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .floor{margin-bottom:12px}
  .floor-tag{font-size:21px;padding:8px 16px}
 }
-/* v1.3.26: 작업 진행 표시등 및 이력 메뉴 개선 */
+/* v1.3.25: 작업 진행 표시등 및 이력 메뉴 개선 */
 @media(min-width:1101px){
  main{max-width:2600px;padding:12px 16px 16px}
  .home-view{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto;column-gap:14px;row-gap:10px;align-items:stretch}
@@ -227,7 +227,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .side{padding:7px 10px}
 }
 
-/* v1.3.26: 상단 상태요약 + 좌측 작업흐름 + 우측 대형 도면 통합 레이아웃 */
+/* v1.3.25: 상단 상태요약 + 좌측 작업흐름 + 우측 대형 도면 통합 레이아웃 */
 @media(min-width:1101px){
  .home-view{display:block}
  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
@@ -294,31 +294,12 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .workflow-note{font-size:12px;line-height:1.55;color:#536984;border-top:1px solid #d6e3f8;padding-top:13px;margin:14px 2px 16px}
 @media(prefers-reduced-motion:reduce){.workflow-item.state-active .workflow-light{animation:none;opacity:1}}
 
-
-/* v1.3.26: PC/TV 도면 확대 및 작업 단계 팝업 동작 보완 */
-@media(min-width:1101px){
- .floors{align-items:stretch}
- .floor{height:clamp(360px,min(30vw,calc(100dvh - 270px)),560px);aspect-ratio:auto;align-items:stretch}
- .floor img{width:100%;height:100%;max-width:100%;object-fit:fill;flex:1 1 auto}
-}
-
-
-/* v1.3.27: 도면 비율 보존 및 작업 단계 취소 기능 */
-.workflow-item{position:relative}
-.workflow-cancel{display:none;margin-left:auto;flex:0 0 auto;border:1px solid #8eadd8;border-radius:18px;background:#fff;color:#174276;padding:5px 12px;font-size:13px;font-weight:800;line-height:1.2;cursor:pointer}
-.workflow-item.show-cancel .workflow-cancel{display:inline-flex;align-items:center;justify-content:center}
-@media(min-width:1101px){
- .floors{align-items:start}
- .floor{height:auto;aspect-ratio:2 / 1;min-height:0;display:block;overflow:hidden}
- .floor img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;flex:none}
-}
-
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.27</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.28</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -332,8 +313,8 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
    <h3>소터 작업 현황</h3>
    <div class="workflow-list" aria-label="출하 작업 진행 상태">
     <div class="workflow-item state-idle" id="morningWorkflow"><span class="workflow-light" aria-hidden="true"></span><b>오전 작업</b></div>
-    <button type="button" class="workflow-item state-idle" id="mainWorkflow" onclick="startMainWork()"><span class="workflow-light" aria-hidden="true"></span><b>메인 작업</b><span class="workflow-cancel" id="cancelMainBtn" onclick="event.stopPropagation();cancelMainWork()">취소</span></button>
-    <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()"><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b><span class="workflow-cancel" id="cancelShipmentBtn" onclick="event.stopPropagation();cancelShipment()">취소</span></button>
+    <button type="button" class="workflow-item state-idle" id="mainWorkflow" onclick="startMainWork()" disabled><span class="workflow-light" aria-hidden="true"></span><b>메인 작업</b></button>
+    <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()" disabled><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b></button>
    </div>
    <p class="workflow-note">평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
    <button class="history-btn" onclick="showHistory()">◷ 이력 조회</button>
@@ -584,25 +565,14 @@ function refreshWorkflow(){
  const morning=document.getElementById('morningWorkflow');
  const main=document.getElementById('mainWorkflow');
  const shipment=document.getElementById('shipmentWorkflow');
- const cancelMain=document.getElementById('cancelMainBtn');
- const cancelShipment=document.getElementById('cancelShipmentBtn');
  if(!morning||!main||!shipment)return;
- // 오전 작업은 메인 작업이 시작되기 전까지 점멸, 메인 작업 시작 후에는 점등
  const morningState=!w.morningStarted?'idle':(w.mainStarted?'done':'active');
- // 메인 작업은 시작 후 출하 완료 전까지 점멸, 출하 완료 후에는 점등
  const mainState=!w.mainStarted?'idle':(w.shipmentDone?'done':'active');
- // 당일 출하작업 완료는 완료 확인 후 점멸 없이 점등
  const shipmentState=w.shipmentDone?'done':'idle';
- [[morning,morningState],[main,mainState],[shipment,shipmentState]].forEach(([el,stateName])=>{
-   el.classList.remove('state-idle','state-active','state-done');
-   el.classList.add('state-'+stateName);
- });
- main.disabled=false;
- shipment.disabled=false;
- main.classList.toggle('show-cancel',!!w.mainStarted&&!w.shipmentDone);
- shipment.classList.toggle('show-cancel',!!w.shipmentDone);
- if(cancelMain)cancelMain.style.display=(w.mainStarted&&!w.shipmentDone)?'inline-flex':'none';
- if(cancelShipment)cancelShipment.style.display=w.shipmentDone?'inline-flex':'none';
+ [[morning,morningState],[main,mainState],[shipment,shipmentState]].forEach(([el,stateName])=>{el.classList.remove('state-idle','state-active','state-done');el.classList.add('state-'+stateName);});
+ // 시작 후에도 다시 누를 수 있게 하여 취소 동작을 지원
+ main.disabled=!w.morningStarted;
+ shipment.disabled=!w.mainStarted;
 }
 function addWorkflowLog(type,detail,prev,status){
  const log={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev,status,type,detail,operator:''};
@@ -615,57 +585,34 @@ async function persistWorkflowLog(log){
 }
 function startMainWork(){
  ensureWorkflowDay();
- if(state.workflow.mainStarted)return;
- if(!confirm('메인 작업을 진행하시겠습니까?'))return;
- if(!state.workflow.morningStarted){
-   state.workflow.morningStarted=true;
-   addWorkflowLog('오전 작업 수동 시작','메인 작업 시작 확인에 따라 오전 작업 단계를 시작 처리','대기','오전 작업');
+ if(!state.workflow.morningStarted){showToast('오전 작업이 시작된 후 진행할 수 있습니다.');return;}
+ if(state.workflow.mainStarted){
+  if(!confirm('메인 작업 시작을 취소하시겠습니까?'))return;
+  state.workflow.mainStarted=false;
+  state.workflow.shipmentDone=false;
+  save();
+  addWorkflowLog('메인 작업 시작 취소','메인 작업 시작 취소 처리','메인 작업 진행 중','오전 작업');
+  refreshWorkflow();
+  showToast('메인 작업 시작이 취소되었습니다.');
+  return;
  }
- state.workflow.mainStarted=true;
- state.workflow.shipmentDone=false;
- save();
- addWorkflowLog('메인 작업 시작','메인 작업 진행 시작','오전 작업','메인 작업');
- refreshWorkflow();
- showToast('메인 작업이 시작되었습니다.');
+ if(!confirm('메인 작업을 진행하시겠습니까?'))return;
+ state.workflow.mainStarted=true;save();addWorkflowLog('메인 작업 시작','메인 작업 진행 시작','오전 작업','메인 작업 진행 중');refreshWorkflow();showToast('메인 작업이 시작되었습니다.');
 }
 function completeShipment(){
  ensureWorkflowDay();
- if(state.workflow.shipmentDone)return;
+ if(!state.workflow.mainStarted){showToast('메인 작업 시작 후 완료 처리할 수 있습니다.');return;}
+ if(state.workflow.shipmentDone){
+  if(!confirm('당일 출하작업 완료 처리를 취소하시겠습니까?'))return;
+  state.workflow.shipmentDone=false;
+  save();
+  addWorkflowLog('당일 출하작업 완료 취소','당일 출하작업 완료 처리 취소','당일 출하작업 완료','메인 작업 진행 중');
+  refreshWorkflow();
+  showToast('당일 출하작업 완료 처리가 취소되었습니다.');
+  return;
+ }
  if(!confirm('당일 출하작업을 완료하였습니까?'))return;
- if(!state.workflow.morningStarted){
-   state.workflow.morningStarted=true;
-   addWorkflowLog('오전 작업 수동 시작','출하작업 완료 확인에 따라 오전 작업 단계를 시작 처리','대기','오전 작업');
- }
- if(!state.workflow.mainStarted){
-   state.workflow.mainStarted=true;
-   addWorkflowLog('메인 작업 수동 시작','출하작업 완료 확인에 따라 메인 작업 단계를 시작 처리','오전 작업','메인 작업');
- }
- state.workflow.shipmentDone=true;
- save();
- addWorkflowLog('당일 출하작업 완료','당일 출하작업 완료 확인','메인 작업','당일 출하작업 완료');
- refreshWorkflow();
- showToast('당일 출하작업 완료가 확인되었습니다.');
-}
-function cancelMainWork(){
- ensureWorkflowDay();
- if(!state.workflow.mainStarted||state.workflow.shipmentDone)return;
- if(!confirm('메인 작업 시작을 취소하시겠습니까?'))return;
- state.workflow.mainStarted=false;
- state.workflow.shipmentDone=false;
- save();
- addWorkflowLog('메인 작업 시작 취소','메인 작업 시작 취소 처리','메인 작업','오전 작업');
- refreshWorkflow();
- showToast('메인 작업이 취소되었습니다.');
-}
-function cancelShipment(){
- ensureWorkflowDay();
- if(!state.workflow.shipmentDone)return;
- if(!confirm('당일 출하작업 완료 처리를 취소하시겠습니까?'))return;
- state.workflow.shipmentDone=false;
- save();
- addWorkflowLog('당일 출하작업 완료 취소','당일 출하작업 완료 처리 취소','당일 출하작업 완료','메인 작업');
- refreshWorkflow();
- showToast('당일 출하작업 완료 처리가 취소되었습니다.');
+ state.workflow.shipmentDone=true;save();addWorkflowLog('당일 출하작업 완료','당일 출하작업 완료 처리','메인 작업 진행 중','당일 출하작업 완료');refreshWorkflow();showToast('당일 출하작업이 완료되었습니다.');
 }
 function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${displayEquipmentCode(e)?displayEquipmentCode(e)+' · ':''}${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
 function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':'가동 중지'}
@@ -699,6 +646,7 @@ function toggleCalendar(){
  let box=document.getElementById('calendar');box.classList.toggle('show');
  if(box.classList.contains('show')){
   let sv=document.getElementById('startDate').value,ev=document.getElementById('endDate').value;
+  calStart=sv||null;calEnd=ev||null;
   let base=sv?new Date(sv+'T00:00:00'):now(),endBase=ev?new Date(ev+'T00:00:00'):now();
   setCalendarRangeMonths(base,endBase);
  }
@@ -715,8 +663,9 @@ function renderMonth(id,d,which){
  let html=`<div class="monthhead"><button class="secondary" ${year<=minYear&&month===0?'disabled':''} onclick="moveMonth(${which},-1)">‹</button><select onchange="setYear(${which},this.value)">${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}</option>`).join('')}</select><select onchange="setMonth(${which},this.value)">${monthOptions.map(i=>`<option value="${i}" ${i===month?'selected':''}>${i+1}월</option>`).join('')}</select><button class="secondary" ${isMax?'disabled':''} onclick="moveMonth(${which},1)">›</button></div><div style="text-align:center;font-weight:900;margin:4px 0 7px">${year}년 ${month+1}월</div><div class="days">${['일','월','화','수','목','금','토'].map(x=>`<span class="dow">${x}</span>`).join('')}`;
  for(let i=0;i<first;i++)html+='<span></span>';
  for(let n=1;n<=days;n++){
-  let day=new Date(year,month,n),ds=dateKey(day),future=day>new Date(today.getFullYear(),today.getMonth(),today.getDate()),sel=ds===calStart||ds===calEnd,range=calStart&&calEnd&&ds>calStart&&ds<calEnd;
-  html+=`<button class="${sel?'selected':range?'inrange':''}" ${future?'disabled':''} onclick="pickDate('${ds}')">${n}</button>`;
+  let day=new Date(year,month,n),ds=dateKey(day),future=day>new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  let sel=which===0?ds===calStart:ds===calEnd,range=calStart&&calEnd&&ds>calStart&&ds<calEnd;
+  html+=`<button class="${sel?'selected':range?'inrange':''}" ${future?'disabled':''} onclick="pickDate(${which},'${ds}')">${n}</button>`;
  }
  html+='</div>';el.innerHTML=html;
 }
@@ -732,13 +681,17 @@ function setMonth(which,m){
  let current=which===0?calViewA:calViewB,next=clampCalendarMonth(new Date(current.getFullYear(),Number(m),1));
  if(which===0)calViewA=next;else calViewB=next;renderCalendar();
 }
-function pickDate(d){
+function pickDate(which,d){
  if(new Date(d+'T00:00:00')>new Date(now().getFullYear(),now().getMonth(),now().getDate()))return;
- if(!calStart||calEnd){calStart=d;calEnd=null;}else if(d<calStart){calEnd=calStart;calStart=d;}else calEnd=d;
- let a=new Date(calStart+'T00:00:00'),b=calEnd?new Date(calEnd+'T00:00:00'):a;
- setCalendarRangeMonths(a,b);
+ // 왼쪽 달력은 시작일만, 오른쪽 달력은 종료일만 변경합니다.
+ if(which===0)calStart=d;else calEnd=d;
+ renderCalendar();
 }
-function applyDates(){if(!calStart||!calEnd){alert('시작일과 종료일을 모두 선택해 주세요.');return;}document.getElementById('startDate').value=calStart;document.getElementById('endDate').value=calEnd;document.getElementById('calendar').classList.remove('show');searchHistory();}
+function applyDates(){
+ if(!calStart||!calEnd){alert('시작일과 종료일을 각각 선택해 주세요.');return;}
+ if(calStart>calEnd){alert('시작일은 종료일보다 늦을 수 없습니다.');return;}
+ document.getElementById('startDate').value=calStart;document.getElementById('endDate').value=calEnd;document.getElementById('calendar').classList.remove('show');searchHistory();
+}
 function clearDates(){calStart=null;calEnd=null;document.getElementById('startDate').value='';document.getElementById('endDate').value='';let d=now();setCalendarRangeMonths(d,d);}
 function preset(p){
  let e=now(),s=new Date(e);
