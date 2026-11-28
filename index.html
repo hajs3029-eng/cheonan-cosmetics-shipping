@@ -295,12 +295,24 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(prefers-reduced-motion:reduce){.workflow-item.state-active .workflow-light{animation:none;opacity:1}}
 
 /* v1.3.31: PC 설비 도면 패널 비율 2:1.6, 원본 도면 비율 유지 및 3층 우측 하단 설비명 상단 이동 */
+
+/* v1.3.32: PC 도면 2:1.6 / 모바일 기존 원본 비율 유지 */
+@media (min-width:1101px){
+ .floors .floor{aspect-ratio:2 / 1.6; height:auto; min-height:0;}
+ .floors .floor img{width:100%; height:auto; object-fit:contain;}
+}
+@media (max-width:1100px){
+ .floors{display:block;}
+ .floors .floor{width:100%; height:auto; min-height:0; aspect-ratio:auto; margin-bottom:12px;}
+ .floors .floor:last-child{margin-bottom:0;}
+ .floors .floor img{display:block; width:100%; height:auto; max-width:100%; object-fit:contain;}
+}
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.31</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.32</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
