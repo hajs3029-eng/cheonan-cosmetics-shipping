@@ -81,10 +81,10 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .kpi-click:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 .floor{isolation:isolate}
 .marker-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
- .status-marker{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 2px;border:1px solid rgba(255,255,255,.98);border-radius:6px;transform:translate(-50%,-50%);box-shadow:0 1px 3px #001b3d45;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(6px,.62vw,9px);line-height:1;font-weight:800;white-space:nowrap;text-align:center;overflow:hidden;letter-spacing:-.25px}
-.status-marker.normal{background:#079638}
-.status-marker.check{background:#f5a400}
-.status-marker.stop{background:#ed3030}
+ .status-marker{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 4px;border:1.5px solid #fff;border-radius:999px;transform:translate(-50%,-50%);box-shadow:0 1px 3px #001b3d55;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(6px,.72vw,10px);line-height:1;font-weight:900;white-space:nowrap;text-align:center;overflow:hidden;letter-spacing:-.35px;text-overflow:clip}
+.status-marker.normal{background:#079638; background-color:#079638}
+.status-marker.check{background:#f5a400; background-color:#f5a400}
+.status-marker.stop{background:#ed3030; background-color:#ed3030}
 .status-list{display:grid;gap:8px}
 .status-list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid #c5d8f2;background:#f7faff;border-radius:10px;padding:12px;text-align:left;cursor:pointer;color:#17365e}
 .status-list-item b{display:block}
@@ -94,7 +94,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 /* v1.2.1 mobile header and marker spacing refinements */
 @media(max-width:650px){
  .brand .mark{display:block;width:36px;height:36px;object-fit:contain;flex:0 0 36px;border-radius:8px;background:#fff;font-size:0}
- .status-marker{font-size:clamp(6px,1.65vw,8px);padding:1px 2px;border-radius:5px;letter-spacing:-.3px}
+ .status-marker{font-size:clamp(6px,1.8vw,9px);padding:1px 3px;border-radius:999px;letter-spacing:-.35px}
 }
 
 .monthhead button:disabled,.days button:disabled{opacity:.22;cursor:not-allowed}
@@ -111,7 +111,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.5</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.6</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -290,21 +290,21 @@ setInterval(clock,1000);clock();
 function resetSorterIfNeeded(){let d=now();let today=dateKey(d);let effective=new Date(d);if(d.getHours()<7)effective.setDate(effective.getDate()-1);let target=dateKey(effective);if(state.sorter.day!==target){state.sorter={done:false,day:target};save();}}
 function getStatus(e){return state.statuses[e.id]||'정상'}
 const markerPositions={
- 'PS-02':{x:20.1994,y:38.8393,w:6.8946,h:4.9107},
- 'PS-01':{x:28.7179,y:38.8393,w:7.0655,h:4.9107},
- 'DPS-04':{x:50.7123,y:28.0134,w:7.1795,h:4.2411},
- 'DPS-03':{x:50.7123,y:34.8772,w:7.1795,h:4.3527},
- 'DPS-02':{x:50.5698,y:42.2991,w:7.6923,h:4.2411},
- 'DPS-01':{x:50.8832,y:50.7254,w:7.1795,h:4.3527},
- '3F-CONT-01':{x:70.9402,y:61.1049,w:6.7236,h:5.2455},
- '3F-VT-02':{x:79.4587,y:59.7656,w:7.0085,h:7.0312},
- '3F-VT-01':{x:88.0342,y:60.2121,w:6.9516,h:7.7009},
- 'LCV-xx':{x:32.6211,y:75.0558,w:10.9972,h:6.5848},
- 'BCV-xx':{x:8.5000,y:25.0000,w:12.0000,h:5.4000},
- 'BS-01':{x:39.2877,y:29.5201,w:10.3134,h:8.1473},
- '1F-CONT-01':{x:72.5071,y:37.9464,w:5.0712,h:6.6964},
- '1F-VT-02':{x:82.4217,y:37.2768,w:5.9829,h:6.9196},
- '1F-VT-01':{x:91.7379,y:37.2210,w:6.0399,h:7.0312}
+ 'PS-02':{x:20.1994,y:38.8393,w:9.0,h:5.5},
+ 'PS-01':{x:28.7179,y:38.8393,w:9.0,h:5.5},
+ 'DPS-04':{x:50.7123,y:28.0134,w:9.4,h:5.2},
+ 'DPS-03':{x:50.7123,y:34.8772,w:9.4,h:5.2},
+ 'DPS-02':{x:50.5698,y:42.2991,w:9.4,h:5.2},
+ 'DPS-01':{x:50.8832,y:50.7254,w:9.4,h:5.2},
+ '3F-CONT-01':{x:70.9402,y:61.1049,w:10.5,h:6.0},
+ '3F-VT-02':{x:79.4587,y:59.7656,w:10.5,h:6.0},
+ '3F-VT-01':{x:88.0342,y:60.2121,w:10.5,h:6.0},
+ 'LCV-xx':{x:32.6211,y:75.0558,w:12.5,h:6.0},
+ 'BCV-xx':{x:8.5,y:25.0,w:13.0,h:6.0},
+ 'BS-01':{x:39.2877,y:29.5201,w:13.0,h:6.0},
+ '1F-CONT-01':{x:72.5071,y:37.9464,w:10.5,h:6.0},
+ '1F-VT-02':{x:82.4217,y:37.2768,w:10.5,h:6.0},
+ '1F-VT-01':{x:91.7379,y:37.221,w:10.5,h:6.0}
 };
 function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
@@ -313,8 +313,8 @@ function renderEquipmentMarkers(){
    let p=markerPositions[e.id],s=getStatus(e),cls=s==='중지'?'stop':s==='점검'?'check':'normal';
    let label=e.id==='LCV-xx'?'대량투입 C/V':e.id==='BCV-xx'?'박스이송 C/V':e.name;
    const floorWidth=layer.clientWidth||layer.parentElement.clientWidth||600;
-   const available=Math.max(18, floorWidth*p.w/100-5);
-   const fittedFont=Math.max(5.2,Math.min(9.5,available/Math.max(1,[...label].length)*1.55));
+   const available=Math.max(24, floorWidth*p.w/100-10);
+   const fittedFont=Math.max(6,Math.min(10,available/Math.max(1,[...label].length)*1.55));
    return `<button type="button" class="status-marker ${cls}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;font-size:${fittedFont.toFixed(1)}px" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
   }).join('');
  });
