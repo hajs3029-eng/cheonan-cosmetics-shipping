@@ -145,47 +145,57 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .connection-lines{font-size:11px}
 }
 
-/* v1.3.22: desktop stacked floors, compact status summary above sorter */
+/* v1.3.23: PC/모니터/TV 공통 화면 높이 자동맞춤 */
 @media(min-width:1101px){
- main{padding:20px 24px 28px;max-width:2000px}
- .home-view{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto 1fr;column-gap:18px;align-items:start}
- .kpis{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
- .kpi{height:54px;min-height:54px;border-radius:12px;padding:8px 13px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
+ main{padding:14px 18px 18px;max-width:2400px}
+ .home-view{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto 1fr;column-gap:16px;align-items:start}
+ .kpis{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:7px;margin:0 0 10px}
+ .kpi{height:48px;min-height:48px;border-radius:11px;padding:6px 12px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
  .kpi:first-child{background:linear-gradient(110deg,#e7f8ed,#d9f3e4);color:var(--ink)}
+ .kpi-yellow{background:linear-gradient(110deg,#fff6d9,#ffefc2)!important;color:var(--ink)}
+ .kpi-red{background:linear-gradient(110deg,#ffe8e8,#ffdada)!important;color:var(--ink)}
  .kpi-label{display:flex;align-items:center;gap:8px;white-space:nowrap}
- .kpi-label b{font-size:15px;line-height:1.1}
- .kpi-label i{width:11px;height:11px;flex:0 0 11px;border-radius:50%}
- .kpi strong{font-size:21px;line-height:1;margin:0;white-space:nowrap}
+ .kpi-label b{font-size:14px;line-height:1.1}
+ .kpi-label i{width:10px;height:10px;flex:0 0 10px;border-radius:50%}
+ .kpi-normal .kpi-label i{background:#079638}.kpi-yellow .kpi-label i{background:#f5a400}.kpi-red .kpi-label i{background:#ed3030}
+ .kpi strong{font-size:20px;line-height:1;margin:0;white-space:nowrap}
  .layout{display:contents}
- .floors{grid-column:1;grid-row:1 / span 2;min-width:0;padding:16px}
- .section-title{font-size:26px;margin:0 0 14px 6px}
- .floor{margin-bottom:16px;border-radius:16px}
+ .floors{grid-column:1;grid-row:1 / span 2;min-width:0;padding:12px}
+ .section-title{font-size:23px;margin:0 0 8px 6px}
+ .floor{height:clamp(210px, calc((100dvh - 220px)/2), 430px);display:flex;align-items:center;justify-content:center;margin-bottom:10px;border-radius:14px;position:relative}
  .floor:last-child{margin-bottom:0}
- .floor img{width:100%;height:auto;object-fit:contain}
- .floor-tag{top:14px;left:14px;padding:8px 17px;font-size:22px;border-radius:12px;letter-spacing:.3px}
- .floor-hint{font-size:12px;padding:5px 8px}
- .side{grid-column:2;grid-row:2;min-height:300px;padding:18px;display:flex;flex-direction:column}
- .side h3{font-size:23px;margin:0 0 16px}
- .sorter{padding:14px;gap:12px}
- .sorter b{font-size:18px}
- .sorter small{font-size:13px}
- .resetnote{font-size:12px}
- .history-btn{height:54px;font-size:19px;margin-top:auto}
+ .floor img{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;flex:0 1 auto}
+ .floor-tag{top:10px;left:10px;padding:7px 15px;font-size:20px;border-radius:11px}
+ .floor-hint{font-size:11px;padding:4px 7px;top:9px;right:9px}
+ .side{grid-column:2;grid-row:2;min-height:280px;padding:15px;display:flex;flex-direction:column}
+ .side h3{font-size:21px;margin:0 0 12px}
+ .sorter{padding:12px;gap:10px}
+ .sorter b{font-size:17px}
+ .sorter small{font-size:12px}
+ .resetnote{font-size:11px;margin-bottom:12px}
+ .history-btn{height:50px;font-size:18px;margin-top:auto}
  .status-marker{letter-spacing:0;border-width:1.5px}
 }
-
 @media(min-width:1500px){
- .home-view{grid-template-columns:minmax(0,1fr) 320px;column-gap:20px}
- .floors{padding:18px}
- .floor{margin-bottom:18px}
- .floor-tag{font-size:24px;padding:9px 19px}
+ .home-view{grid-template-columns:minmax(0,1fr) 320px;column-gap:18px}
+ .floors{padding:14px}
+ .floor{margin-bottom:12px}
+ .floor-tag{font-size:21px;padding:8px 16px}
+}
+/* 화면 높이가 낮은 PC에서도 두 층을 함께 표시 */
+@media(min-width:1101px) and (max-height:800px){
+ main{padding-top:8px;padding-bottom:10px}
+ .section-title{font-size:20px;margin-bottom:5px}
+ .floors{padding:9px}
+ .floor{height:calc((100dvh - 170px)/2);min-height:170px;margin-bottom:7px}
+ .kpi{height:42px;min-height:42px}
 }
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.22</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.23</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -389,6 +399,20 @@ const markerPositions={
  '1F-VT-02':{x:80.5,y:38.1,w:8.5,h:8.5},
  '1F-VT-01':{x:89.8,y:38.1,w:8.5,h:8.5}
 };
+function syncFloorMarkerLayers(){
+ ['3층','1층'].forEach(f=>{
+  const floor=document.getElementById(f==='3층'?'floor3':'floor1');
+  const img=floor?.querySelector('img');
+  const layer=document.getElementById(f==='3층'?'markers3':'markers1');
+  if(!floor||!img||!layer)return;
+  const fr=floor.getBoundingClientRect(),ir=img.getBoundingClientRect();
+  layer.style.left=(ir.left-fr.left)+'px';
+  layer.style.top=(ir.top-fr.top)+'px';
+  layer.style.width=ir.width+'px';
+  layer.style.height=ir.height+'px';
+  layer.style.right='auto';layer.style.bottom='auto';
+ });
+}
 function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
   let layer=document.getElementById(f==='3층'?'markers3':'markers1');
@@ -506,6 +530,8 @@ function preset(p){
 }
 function exportCSV(){let rows=[['No','일시','층','설비','고유번호','작업 종류','상세 내용','작업자'],...filteredLogs.map((x,i)=>[filteredLogs.length-i,new Date(x.time).toLocaleString('ko-KR'),x.floor,x.equipment,x.equipmentId,x.type,x.detail,x.operator||''])];let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='설비이력_'+dateKey(now())+'.csv';a.click();URL.revokeObjectURL(url);}
 updateKpis();refreshSorter();initFilters();renderEquipmentMarkers();
+syncFloorMarkerLayers();renderEquipmentMarkers();
+window.addEventListener('resize',()=>{syncFloorMarkerLayers();renderEquipmentMarkers();});
 initSupabaseRealtime();
 </script>
 </body></html>
