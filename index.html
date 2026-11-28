@@ -271,10 +271,13 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .history-btn{margin-top:12px}
 }
 @media(max-width:650px){
- .side.sorter-panel{padding:14px}
+ /* v1.3.35: 모바일 전용 배치 - 설비 운영 현황을 위로, 소터 작업 현황을 아래로 */
+ .layout{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:14px}
+ .floors{order:1;width:100%;max-width:none;min-width:0;align-self:stretch}
+ .side.sorter-panel{order:2;width:100%;max-width:none;min-width:0;align-self:stretch;margin-top:0;padding:14px}
  .side.sorter-panel h3{font-size:20px;margin-bottom:12px}
  .workflow-list{gap:8px}
- .workflow-item{min-height:50px;padding:10px 12px}
+ .workflow-item{width:100%;min-height:50px;padding:10px 12px}
  .workflow-item b{font-size:15px}
  .workflow-light{width:14px;height:14px;flex:0 0 14px}
  .workflow-note{font-size:11px;margin:10px 2px}
@@ -312,7 +315,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.34</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.35</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
