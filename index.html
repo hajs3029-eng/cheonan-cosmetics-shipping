@@ -112,7 +112,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.7</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.8</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -292,23 +292,23 @@ function resetSorterIfNeeded(){let d=now();let today=dateKey(d);let effective=ne
 function getStatus(e){return state.statuses[e.id]||'정상'}
 function displayEquipmentCode(e){return (e.id==='LCV-xx'||e.id==='BCV-xx')?'':(e.code||e.id)}
 const markerPositions={
- // 3층: P/S 좌→우, DPS 위→아래, 하단 반송기 좌→우
- 'PS-02':{x:19.3,y:28.5,w:6.8,h:9.0},
- 'PS-01':{x:29.1,y:28.5,w:6.8,h:9.0},
- 'DPS-04':{x:54.3,y:20.0,w:9.5,h:5.2},
- 'DPS-03':{x:54.3,y:28.0,w:9.5,h:5.2},
- 'DPS-02':{x:54.3,y:36.0,w:9.5,h:5.2},
- 'DPS-01':{x:54.3,y:44.0,w:9.5,h:5.2},
- 'LCV-xx':{x:22.2,y:58.5,w:13.0,h:6.0},
- '3F-CONT-01':{x:68.0,y:73.2,w:9.0,h:7.0},
- '3F-VT-02':{x:78.9,y:73.2,w:9.0,h:7.0},
- '3F-VT-01':{x:89.5,y:73.2,w:9.0,h:7.0},
- // 1층: 박스이송 C/V, B/S, 우측 반송기 3대
- 'BCV-xx':{x:10.8,y:21.8,w:14.0,h:6.0},
- 'BS-01':{x:40.5,y:25.0,w:12.0,h:8.0},
- '1F-CONT-01':{x:71.3,y:32.4,w:7.8,h:8.0},
- '1F-VT-02':{x:81.0,y:32.4,w:8.8,h:8.0},
- '1F-VT-01':{x:91.0,y:32.4,w:8.8,h:8.0}
+ // 3층: 도면에 인쇄된 고정 설비명과 정확히 겹치도록 배치해 중복 표시를 방지
+ 'PS-02':{x:19.2,y:34.0,w:6.2,h:8.4},
+ 'PS-01':{x:27.5,y:34.0,w:6.2,h:8.4},
+ 'DPS-04':{x:54.4,y:23.3,w:9.8,h:5.2},
+ 'DPS-03':{x:54.4,y:30.2,w:9.8,h:5.2},
+ 'DPS-02':{x:54.4,y:37.2,w:9.8,h:5.2},
+ 'DPS-01':{x:54.4,y:44.3,w:9.8,h:5.2},
+ 'LCV-xx':{x:22.3,y:69.0,w:12.5,h:6.0},
+ '3F-CONT-01':{x:68.0,y:87.3,w:9.2,h:7.4},
+ '3F-VT-02':{x:78.4,y:87.3,w:9.0,h:9.0},
+ '3F-VT-01':{x:89.0,y:87.3,w:9.0,h:9.0},
+ // 1층: 도면에 인쇄된 고정 설비명과 겹쳐 한 개의 상태 라벨처럼 표시
+ 'BCV-xx':{x:11.2,y:25.2,w:11.2,h:5.2},
+ 'BS-01':{x:40.4,y:29.1,w:11.5,h:8.0},
+ '1F-CONT-01':{x:71.4,y:38.1,w:7.6,h:6.5},
+ '1F-VT-02':{x:80.5,y:38.1,w:8.5,h:8.5},
+ '1F-VT-01':{x:89.8,y:38.1,w:8.5,h:8.5}
 };
 function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
