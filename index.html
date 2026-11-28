@@ -8,7 +8,7 @@
 <meta name="application-name" content="출하 모니터링">
 <meta name="apple-mobile-web-app-title" content="출하 모니터링">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" href="./favicon.ico" sizes="any">
@@ -20,7 +20,7 @@
 *{box-sizing:border-box} body{margin:0;background:#edf3fc;color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif}
 header{height:76px;background:linear-gradient(105deg,#073064,#061f43);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;box-shadow:0 3px 12px #10284a30}
 .brand{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;letter-spacing:-.7px}.brand .mark{display:block;width:46px;height:46px;object-fit:contain;flex:0 0 46px;border-radius:10px;background:#fff;font-size:0}.brand small{display:block;font-size:13px;font-weight:500;opacity:.9;margin-top:2px}
-.headright{display:flex;align-items:center;gap:24px;font-weight:700}.system{border:1px solid #8ca8cc;border-radius:28px;padding:9px 18px}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#14d85b;margin-right:9px;box-shadow:0 0 8px #18e66c}
+.headright{display:flex;align-items:center;gap:24px;font-weight:700}.system{display:inline-flex;align-items:center;justify-content:center;gap:0;border:1px solid #8ca8cc;border-radius:28px;padding:9px 18px}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#14d85b;margin-right:9px;box-shadow:0 0 8px #18e66c}
 main{padding:14px 18px 22px;max-width:1900px;margin:auto}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
 .kpi{height:84px;border:1px solid #a8c7f4;border-radius:17px;background:linear-gradient(135deg,#fff,#eaf2ff);box-shadow:0 2px 8px #1a4b8a18;display:flex;align-items:center;padding:14px 24px;gap:18px}
@@ -68,12 +68,12 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .head-meta{min-width:0}
  .head-meta #clock{font-size:clamp(8px,1.65vw,10px)}
  .version{font-size:8px}
- .system{padding:5px 6px;font-size:9px;line-height:1.05;max-width:34%;white-space:normal;text-align:center}
+ .system{padding:5px 7px;font-size:9px;line-height:1.05;max-width:34%;white-space:normal;text-align:center;gap:0}
  .kpis{grid-template-columns:1fr;gap:7px}.kpi{height:66px}.layout{display:block}.side{margin-top:10px}.filters{grid-template-columns:1fr}.datepair{flex-wrap:wrap}.calendar{left:-10px}.cal-months{grid-template-columns:1fr}.floor-tag{font-size:14px;padding:6px 10px}
  .status-marker{background-color:#079447;font-size:clamp(5.5px,1.15vw,8px);padding:0 1px;letter-spacing:-.45px;border-radius:4px;white-space:nowrap;line-height:1}
 }
 
-.head-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+.connection-lines{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.08;white-space:nowrap}.head-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
 .head-meta #clock{font-size:13px}
 .version{font-size:11px;font-weight:700;color:#c6d9f4;letter-spacing:.2px}
 .kpi-click{cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -112,7 +112,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.11</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.12</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -200,7 +200,13 @@ function supabaseConfigured(){return !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.a
 function makeEventId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():('evt-'+Date.now()+'-'+Math.random().toString(16).slice(2));}
 function setConnectionLabel(text,ok=false){
  const el=document.querySelector('.system');
- if(el){el.innerHTML='<i class="dot"></i>'+text;el.style.color=ok?'#d8ffe5':'';}
+ if(el){
+  const label=text==='로컬 모드 · 서버 미연결'
+   ? '<span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span>'
+   : text;
+  el.innerHTML='<i class="dot"></i>'+label;
+  el.style.color=ok?'#d8ffe5':'';
+ }
 }
 async function persistEquipmentStatus(equipmentId,status,log){
  if(!supabaseClient||remoteHydrating)return;
