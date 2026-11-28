@@ -68,7 +68,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .kpi-click:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 .floor{isolation:isolate}
 .marker-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
- .status-marker{position:absolute;min-width:max-content;max-width:30%;height:auto;padding:2px 4px;border:1px solid #fff;border-radius:5px;transform:translate(-50%,-50%);box-shadow:0 1px 4px #001b3d55;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(6px,.78vw,10px);line-height:1.15;font-weight:800;white-space:nowrap;text-align:center}
+ .status-marker{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 2px;border:1px solid rgba(255,255,255,.98);border-radius:6px;transform:translate(-50%,-50%);box-shadow:0 1px 3px #001b3d45;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(5px,.56vw,9px);line-height:1.05;font-weight:800;white-space:normal;text-align:center;overflow:hidden;letter-spacing:-.25px}
 .status-marker.normal{background:#079638}
 .status-marker.check{background:#f5a400}
 .status-marker.stop{background:#ed3030}
@@ -80,18 +80,10 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 
 /* v1.2.1 mobile header and marker spacing refinements */
 @media(max-width:650px){
- header{padding:0 8px;min-height:64px;gap:5px}
- .brand{flex:0 1 auto;min-width:0;gap:6px;font-size:clamp(10px,3.1vw,12px);letter-spacing:-.45px;white-space:nowrap}
- .brand .mark{font-size:25px;flex:0 0 auto}
- .brand>div{white-space:nowrap;line-height:1.15}
- .brand small{font-size:clamp(8px,2.35vw,9px);white-space:nowrap;letter-spacing:-.25px}
- .headright{flex:1 1 auto;min-width:0;gap:5px;justify-content:flex-end;font-size:9px}
- .system{display:inline-flex;align-items:center;justify-content:center;gap:4px;max-width:112px;min-width:0;padding:5px 6px;white-space:normal;text-align:center;line-height:1.15;font-size:9px;overflow-wrap:anywhere}
- .system .dot{width:8px;height:8px;flex:0 0 8px;margin:0}
- .head-meta{gap:1px}
- .head-meta #clock{font-size:9px}
- .version{font-size:8px}
+ .brand .mark{display:block;width:36px;height:36px;object-fit:contain;flex:0 0 36px;border-radius:8px;background:#fff;font-size:0}
+ .status-marker{font-size:clamp(6px,1.65vw,8px);padding:1px 2px;border-radius:5px;letter-spacing:-.3px}
 }
+
 .monthhead button:disabled,.days button:disabled{opacity:.22;cursor:not-allowed}
 .days button:disabled:hover{background:transparent}
 .status-marker{z-index:6}
@@ -99,7 +91,6 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 
 @media(max-width:650px){
  .brand .mark{display:block;width:36px;height:36px;object-fit:contain;flex:0 0 36px;border-radius:8px;background:#fff;font-size:0}
- .status-marker{font-size:clamp(6px,1.65vw,8px);padding:2px 3px;border-radius:4px;max-width:32%}
 }
 
 </style>
@@ -107,7 +98,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.3</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.4</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -286,14 +277,21 @@ setInterval(clock,1000);clock();
 function resetSorterIfNeeded(){let d=now();let today=dateKey(d);let effective=new Date(d);if(d.getHours()<7)effective.setDate(effective.getDate()-1);let target=dateKey(effective);if(state.sorter.day!==target){state.sorter={done:false,day:target};save();}}
 function getStatus(e){return state.statuses[e.id]||'정상'}
 const markerPositions={
- 'PS-02':{x:20.2,y:39.5},'PS-01':{x:29.2,y:39.5},
- 'DPS-04':{x:51.0,y:28.8},'DPS-03':{x:51.0,y:36.2},
- 'DPS-02':{x:51.0,y:43.7},'DPS-01':{x:51.0,y:51.2},
- 'LCV-xx':{x:33.5,y:77.0},'3F-CONT-01':{x:70.8,y:62.5},
- '3F-VT-02':{x:80.0,y:62.5},'3F-VT-01':{x:89.0,y:62.5},
- 'BCV-xx':{x:8.5,y:25.0},'BS-01':{x:39.0,y:30.0},
- '1F-CONT-01':{x:72.5,y:38.0},'1F-VT-02':{x:82.0,y:38.0},
- '1F-VT-01':{x:92.0,y:38.0}
+ 'PS-02':{x:20.1994,y:38.8393,w:6.8946,h:4.9107},
+ 'PS-01':{x:28.7179,y:38.8393,w:7.0655,h:4.9107},
+ 'DPS-04':{x:50.7123,y:28.0134,w:7.1795,h:4.2411},
+ 'DPS-03':{x:50.7123,y:34.8772,w:7.1795,h:4.3527},
+ 'DPS-02':{x:50.5698,y:42.2991,w:7.6923,h:4.2411},
+ 'DPS-01':{x:50.8832,y:50.7254,w:7.1795,h:4.3527},
+ '3F-CONT-01':{x:70.9402,y:61.1049,w:6.7236,h:5.2455},
+ '3F-VT-02':{x:79.4587,y:59.7656,w:7.0085,h:7.0312},
+ '3F-VT-01':{x:88.0342,y:60.2121,w:6.9516,h:7.7009},
+ 'LCV-xx':{x:32.6211,y:75.0558,w:10.9972,h:6.5848},
+ 'BCV-xx':{x:8.5000,y:25.0000,w:12.0000,h:5.4000},
+ 'BS-01':{x:39.2877,y:29.5201,w:10.3134,h:8.1473},
+ '1F-CONT-01':{x:72.5071,y:37.9464,w:5.0712,h:6.6964},
+ '1F-VT-02':{x:82.4217,y:37.2768,w:5.9829,h:6.9196},
+ '1F-VT-01':{x:91.7379,y:37.2210,w:6.0399,h:7.0312}
 };
 function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
@@ -301,21 +299,8 @@ function renderEquipmentMarkers(){
   layer.innerHTML=equipment.filter(e=>e.floor===f).map(e=>{
    let p=markerPositions[e.id],s=getStatus(e),cls=s==='중지'?'stop':s==='점검'?'check':'normal';
    let label=e.id==='LCV-xx'?'대량투입 C/V':e.id==='BCV-xx'?'박스이송 C/V':e.name;
-   return `<button type="button" class="status-marker ${cls}" style="left:${p.x}%;top:${p.y}%" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
+   return `<button type="button" class="status-marker ${cls}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
   }).join('');
-  const tags=[...layer.querySelectorAll('.status-marker')];
-  const placed=[];
-  tags.sort((a,b)=>parseFloat(a.style.top)-parseFloat(b.style.top)||parseFloat(a.style.left)-parseFloat(b.style.left));
-  tags.forEach(tag=>{
-   let top=parseFloat(tag.style.top),tries=0;
-   while(tries<12){
-    const r=tag.getBoundingClientRect();
-    const overlap=placed.some(prev=>{const q=prev.getBoundingClientRect();return !(r.right+4<=q.left||r.left>=q.right+4||r.bottom+3<=q.top||r.top>=q.bottom+3);});
-    if(!overlap)break;
-    top=Math.min(94,top+4.5);tag.style.top=top+'%';tries++;
-   }
-   placed.push(tag);
-  });
  });
 }
 function showStatusList(status){
