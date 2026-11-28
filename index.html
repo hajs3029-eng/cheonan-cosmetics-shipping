@@ -182,20 +182,56 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .floor{margin-bottom:12px}
  .floor-tag{font-size:21px;padding:8px 16px}
 }
-/* 화면 높이가 낮은 PC에서도 두 층을 함께 표시 */
+/* v1.3.24: 통합 대시보드 - 상단 상태 요약, 하단 1층/3층 좌우 배치 */
+@media(min-width:1101px){
+ main{max-width:2600px;padding:12px 16px 16px}
+ .home-view{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto;column-gap:14px;row-gap:10px;align-items:stretch}
+ .kpis{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;align-self:stretch}
+ .kpi{height:58px;min-height:58px;padding:7px 10px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:7px}
+ .kpi-label{font-size:clamp(12px,1vw,16px);gap:6px}
+ .kpi-label b{font-size:inherit}
+ .kpi strong{font-size:clamp(18px,1.45vw,25px)}
+ .layout{display:contents}
+ .floors{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:0;padding:10px;min-width:0;align-items:start}
+ .section-title{grid-column:1 / -1;font-size:22px;margin:0 0 8px 5px}
+ .floor{width:100%;height:auto;aspect-ratio:2 / 1;min-height:0;display:flex;align-items:center;justify-content:center;margin:0;position:relative}
+ .floor img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;flex:1 1 auto}
+ .floor-tag{top:9px;left:9px;padding:6px 13px;font-size:clamp(15px,1.2vw,20px)}
+ .floor-hint{font-size:clamp(9px,.72vw,12px);padding:4px 7px;top:8px;right:8px}
+ .side{grid-column:2;grid-row:1;min-height:0;padding:9px 12px;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;gap:4px;align-content:stretch}
+ .side h3{font-size:19px;margin:0 0 2px}
+ .sorter{padding:7px 10px;gap:9px;margin:0;min-height:42px}
+ .sorter .circle{width:20px;height:20px}
+ .sorter b{font-size:14px}
+ .sorter small{font-size:11px;margin-top:1px}
+ .resetnote{font-size:10px;margin:0 0 2px 2px}
+ .history-btn{height:30px;min-height:30px;font-size:13px;margin-top:0;border-radius:8px}
+ .status-marker{letter-spacing:0;border-width:1.5px}
+}
+@media(min-width:1500px){
+ .home-view{grid-template-columns:minmax(0,1fr) 340px;column-gap:16px}
+ .floors{padding:12px;column-gap:14px}
+ .floor-tag{font-size:20px;padding:7px 15px}
+ .side{padding:10px 14px}
+ .side h3{font-size:21px}
+ .sorter{padding:9px 11px}
+ .sorter b{font-size:16px}
+ .sorter small{font-size:12px}
+ .history-btn{height:34px;font-size:15px}
+}
 @media(min-width:1101px) and (max-height:800px){
- main{padding-top:8px;padding-bottom:10px}
- .section-title{font-size:20px;margin-bottom:5px}
- .floors{padding:9px}
- .floor{height:calc((100dvh - 170px)/2);min-height:170px;margin-bottom:7px}
- .kpi{height:42px;min-height:42px}
+ main{padding-top:7px;padding-bottom:8px}
+ .section-title{font-size:19px;margin-bottom:5px}
+ .kpi{height:48px;min-height:48px}
+ .floors{padding:7px;column-gap:8px}
+ .side{padding:7px 10px}
 }
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.23</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.24</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
