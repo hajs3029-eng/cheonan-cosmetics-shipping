@@ -145,7 +145,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .connection-lines{font-size:11px}
 }
 
-/* v1.3.20: desktop dashboard layout (mobile v1.3.19 layout preserved) */
+/* v1.3.21: desktop two-floor overview and clearer equipment labels */
 @media(min-width:1101px){
  main{padding:22px 28px 30px;max-width:2000px}
  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
@@ -166,12 +166,21 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .history-btn{height:58px;font-size:20px;margin-top:auto}
 }
 
+@media(min-width:1500px){
+ .layout{grid-template-columns:minmax(0,1fr) 300px}
+ .floors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;padding:14px;min-width:0}
+ .floors>.section-title{grid-column:1/-1;margin-bottom:2px}
+ .floor{margin:0;align-self:start}
+ .floor img{width:100%;height:auto}
+ .floor-hint{font-size:11px;padding:4px 7px}
+ .status-marker{letter-spacing:-.2px;border-width:1.5px}
+}
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.20</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.21</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -388,11 +397,13 @@ function renderEquipmentMarkers(){
    if(e.id==='BS-01'){label='B/S<br>(박스 소터)';multiline=true;}
    const floorWidth=layer.clientWidth||layer.parentElement.clientWidth||600;
    const longestLine=multiline?Math.max(...label.split('<br>').map(t=>[...t].length)):[...label].length;
-   const targetFont=e.id==='3F-CONT-01'?4.8:e.id==='1F-CONT-01'?4.5:
-                    (e.id==='3F-VT-02'||e.id==='3F-VT-01'||e.id==='1F-VT-02'||e.id==='1F-VT-01')?6:
-                    e.id==='BS-01'?8:10;
+   const wideDesktop=floorWidth>=600;
+   const targetFont=wideDesktop?(e.id==='3F-CONT-01'||e.id==='1F-CONT-01'?9:
+                    (e.id==='3F-VT-02'||e.id==='3F-VT-01'||e.id==='1F-VT-02'||e.id==='1F-VT-01')?10.5:12):
+                    (e.id==='3F-CONT-01'?4.8:e.id==='1F-CONT-01'?4.5:
+                    (e.id==='3F-VT-02'||e.id==='3F-VT-01'||e.id==='1F-VT-02'||e.id==='1F-VT-01')?6:e.id==='BS-01'?8:10);
    const available=Math.max(20, floorWidth*p.w/100-8);
-   const fittedFont=Math.max(4.5,Math.min(targetFont,available/Math.max(1,longestLine)*0.95));
+   const fittedFont=Math.max(wideDesktop?7:4.5,Math.min(targetFont,available/Math.max(1,longestLine)*0.95));
    return `<button type="button" class="status-marker ${cls}${multiline?' multiline':''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;font-size:${fittedFont.toFixed(1)}px" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
   }).join('');
  });
