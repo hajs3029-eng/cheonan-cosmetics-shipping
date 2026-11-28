@@ -112,7 +112,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.4</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.5</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -304,9 +304,9 @@ const markerPositions={
  'LCV-xx':{x:32.6211,y:75.0558,w:12.5,h:6.0},
  'BCV-xx':{x:8.5,y:25.0,w:13.0,h:6.0},
   'BS-01':{x:39.2877,y:28.0,w:13.0,h:9.0},
-  '1F-CONT-01':{x:70,y:38.2,w:8.2,h:8.0},
-  '1F-VT-02':{x:80,y:38.2,w:8.2,h:8.0},
-  '1F-VT-01':{x:90,y:38.2,w:8.2,h:8.0}
+  '1F-CONT-01':{x:74,y:38.2,w:8.2,h:8.0},
+  '1F-VT-02':{x:84,y:38.2,w:8.2,h:8.0},
+  '1F-VT-01':{x:94,y:38.2,w:8.2,h:8.0}
 };
 function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
@@ -321,7 +321,7 @@ function renderEquipmentMarkers(){
    if(e.id==='BS-01'){label='B/S<br>(박스 소터)';multiline=true;}
    const floorWidth=layer.clientWidth||layer.parentElement.clientWidth||600;
    const longestLine=multiline?Math.max(...label.split('<br>').map(t=>[...t].length)):[...label].length;
-   const targetFont=(e.id==='3F-CONT-01'||e.id==='1F-CONT-01')?6:
+   const targetFont=(e.id==='3F-CONT-01'||e.id==='1F-CONT-01')?5.5:
                     (e.id==='3F-VT-02'||e.id==='3F-VT-01'||e.id==='1F-VT-02'||e.id==='1F-VT-01')?6:
                     e.id==='BS-01'?8:10;
    const available=Math.max(20, floorWidth*p.w/100-8);
