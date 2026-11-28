@@ -321,7 +321,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.38</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.39</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -329,6 +329,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
   <div class="kpi kpi-normal"><div class="kpi-label"><i></i><b>정상 가동</b></div><strong id="normalCount">0 건</strong></div>
   <div class="kpi kpi-click kpi-yellow" role="button" tabindex="0" onclick="showStatusList('점검')" onkeydown="if(event.key==='Enter'||event.key===' ')showStatusList('점검')"><div class="kpi-label"><i></i><b>점검 정비</b></div><strong id="yellowCount">0 건</strong></div>
   <div class="kpi kpi-click kpi-red" role="button" tabindex="0" onclick="showStatusList('중지')" onkeydown="if(event.key==='Enter'||event.key===' ')showStatusList('중지')"><div class="kpi-label"><i></i><b>가동 중지</b></div><strong id="redCount">0 건</strong></div>
+  <div class="kpi kpi-click kpi-blue" role="button" tabindex="0" onclick="showStatusList('예방')" onkeydown="if(event.key==='Enter'||event.key===' ')showStatusList('예방')"><div class="kpi-label"><i></i><b>예방 정비</b></div><strong id="preventiveCount">0 건</strong></div>
  </div>
  <div class="layout">
   <aside class="side sorter-panel">
@@ -569,12 +570,12 @@ function renderEquipmentMarkers(){
 }
 function showStatusList(status){
  let list=equipment.filter(e=>getStatus(e)===status);
- document.getElementById('statusListTitle').textContent=status==='중지'?'가동 중지 설비':'점검 · 정비 설비';
+ document.getElementById('statusListTitle').textContent=status==='중지'?'가동 중지 설비':status==='예방'?'예방 정비 설비':status==='점검'?'점검 · 정비 설비':'정상 가동 설비';
  document.getElementById('statusListSub').textContent=`현재 ${list.length}건 · 설비를 누르면 상태 변경 화면으로 이동해.`;
- document.getElementById('statusListItems').innerHTML=list.length?list.map(e=>`<button class="status-list-item" onclick="closeModal('statusListModal');selectEquipment('${e.id}')"><span><b>${e.name}</b><small>${e.floor}${displayEquipmentCode(e)?' · '+displayEquipmentCode(e):''}</small></span><span class="status-pill ${status==='중지'?'s-red':'s-yellow'}">${statusLabel(status)}</span></button>`).join(''):'<div class="empty">현재 해당 상태의 설비가 없습니다.</div>';
+ document.getElementById('statusListItems').innerHTML=list.length?list.map(e=>`<button class="status-list-item" onclick="closeModal('statusListModal');selectEquipment('${e.id}')"><span><b>${e.name}</b><small>${e.floor}${displayEquipmentCode(e)?' · '+displayEquipmentCode(e):''}</small></span><span class="status-pill ${status==='중지'?'s-red':status==='예방'?'s-blue':'s-yellow'}">${statusLabel(status)}</span></button>`).join(''):'<div class="empty">현재 해당 상태의 설비가 없습니다.</div>';
  document.getElementById('statusListModal').classList.add('show');
 }
-function updateKpis(){let c={정상:0,점검:0,중지:0};equipment.forEach(e=>c[getStatus(e)]++);document.getElementById('normalCount').textContent=`${c.정상} 건`;document.getElementById('yellowCount').textContent=`${c.점검} 건`;document.getElementById('redCount').textContent=`${c.중지} 건`;}
+function updateKpis(){let c={정상:0,점검:0,중지:0,예방:0};equipment.forEach(e=>{const st=getStatus(e);if(c[st]!==undefined)c[st]++;});document.getElementById('normalCount').textContent=`${c.정상} 건`;document.getElementById('yellowCount').textContent=`${c.점검} 건`;document.getElementById('redCount').textContent=`${c.중지} 건`;const p=document.getElementById('preventiveCount');if(p)p.textContent=`${c.예방} 건`;}
 function isWeekday(d){return d.getDay()>=1&&d.getDay()<=5;}
 function ensureWorkflowDay(){
  const d=now(),today=dateKey(d);
@@ -755,6 +756,15 @@ initSupabaseRealtime();
 .admin-overlay.show{display:flex}.admin-box{background:#fff;color:#172b45;border-radius:16px;width:min(980px,100%);max-height:92vh;overflow:auto;padding:20px;box-shadow:0 18px 55px #00152d55}
 .admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #e2e9f2;padding-bottom:12px;margin-bottom:16px}.admin-head h2{margin:0;font-size:20px}.admin-actions,.admin-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.admin-box button{cursor:pointer;border:0;border-radius:8px;padding:9px 13px;font-weight:700;background:#0b5fbd;color:white}.admin-box button.secondary{background:#eaf0f7;color:#29415f}.admin-box input,.admin-box select{padding:9px;border:1px solid #cbd6e3;border-radius:8px;min-width:0}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-tile{background:#f2f6fb;border:1px solid #dce6f1;border-radius:12px;padding:18px;text-align:left;color:#17375d!important}.admin-scroll{max-height:52vh;overflow:auto;border:1px solid #e1e8f0;border-radius:10px;margin-top:12px}.admin-table{width:100%;border-collapse:collapse;font-size:13px}.admin-table th,.admin-table td{padding:9px;border-bottom:1px solid #e8edf3;text-align:left;white-space:nowrap}.admin-table th{position:sticky;top:0;background:#f2f6fb;z-index:1}.admin-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.admin-kpi{background:#f1f6fc;border-radius:10px;padding:12px}.admin-kpi b{display:block;font-size:22px;color:#0b5fbd}.admin-section{margin:16px 0}.admin-section h3{font-size:16px;margin:0 0 10px}.admin-chart-row{display:grid;grid-template-columns: minmax(100px,180px) 1fr 42px;gap:8px;align-items:center;margin:8px 0;font-size:13px}.admin-bar{height:12px;background:#e7edf5;border-radius:10px;overflow:hidden}.admin-bar i{display:block;height:100%;background:#1765c5;border-radius:10px}.admin-note{color:#667b93;font-size:12px}.admin-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 @media(max-width:650px){.admin-box{padding:14px}.admin-grid{grid-template-columns:1fr}.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-table{font-size:12px}}
+/* v1.3.39: 4-state KPI and numeric-only administrator login */
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.kpi-blue{background:#e7f1ff!important;border-color:#9fc4f5!important;color:#124b91!important}
+.kpi-blue .kpi-label i{background:#1765c5!important}
+@media(max-width:650px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.kpi{min-width:0}}
+.admin-login-back{position:fixed;inset:0;z-index:11000;background:#061a3388;display:none;align-items:center;justify-content:center;padding:20px}
+.admin-login-back.show{display:flex}.admin-login-card{width:min(420px,100%);background:#fff;border-radius:18px;padding:24px;box-shadow:0 18px 55px #00152d55;color:#172b45}
+.admin-login-card h2{margin:0 0 10px;font-size:22px}.admin-login-card p{margin:0 0 16px;color:#607895}.admin-login-card input{width:100%;box-sizing:border-box;font-size:24px;letter-spacing:8px;text-align:center;padding:14px;border:1px solid #cbd6e3;border-radius:10px;outline:none}
+.admin-login-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.admin-login-actions button{border:0;border-radius:9px;padding:11px 20px;font-weight:800;background:#0b5fbd;color:#fff}.admin-login-actions button.secondary{background:#eaf0f7;color:#29415f}
 </style>
 <div id="adminOverlay" class="admin-overlay" onclick="if(event.target===this)closeAdmin()"><div class="admin-box"><div class="admin-head"><h2 id="adminTitle">관리자 모드</h2><button class="secondary" id="adminCloseBtn" onclick="closeAdmin()">닫기</button></div><div id="adminContent" class="admin-content-scroll"></div></div></div>
 <script>
@@ -776,7 +786,8 @@ initSupabaseRealtime();
   const homeBtn=$('homeAdminBtn');if(homeBtn)homeBtn.remove();
   const toolbar=document.querySelector('#historyView .toolbar');if(toolbar&&!$('historyAdminBtn')){const b=document.createElement('button');b.id='historyAdminBtn';b.className='navbtn admin-toolbar-btn';b.textContent='⚙ 관리자 모드';b.onclick=adminLogin;toolbar.appendChild(b);}
  }
- window.adminLogin=function(){const pass=prompt('관리자 비밀번호를 입력해 주세요.');if(pass===null)return;const saved=localStorage.getItem('cheonan_admin_password')||'0329';if(pass!==saved){alert('비밀번호가 올바르지 않습니다.');return;}window.adminAuthenticated=true;openAdminHome();};
+ window.adminLogin=function(){let back=document.getElementById('adminLoginBack');if(!back){back=document.createElement('div');back.id='adminLoginBack';back.className='admin-login-back';back.innerHTML='<div class="admin-login-card" role="dialog" aria-modal="true"><h2>🔒 관리자 로그인</h2><p>숫자 비밀번호를 입력해 주세요.</p><input id="adminLoginPass" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="12" aria-label="관리자 비밀번호"><div class="admin-login-actions"><button type="button" class="secondary" id="adminLoginCancel">취소</button><button type="button" id="adminLoginConfirm">확인</button></div></div>';document.body.appendChild(back);back.addEventListener('click',e=>{if(e.target===back)back.classList.remove('show')});back.querySelector('#adminLoginCancel').onclick=()=>back.classList.remove('show');back.querySelector('#adminLoginConfirm').onclick=verifyAdminLogin;back.querySelector('#adminLoginPass').addEventListener('keydown',e=>{if(e.key==='Enter')verifyAdminLogin();});}const field=document.getElementById('adminLoginPass');field.value='';back.classList.add('show');setTimeout(()=>field.focus(),120);};
+ function verifyAdminLogin(){const field=document.getElementById('adminLoginPass'),pass=field.value,saved=localStorage.getItem('cheonan_admin_password')||'0329';if(!pass){alert('비밀번호를 입력해 주세요.');field.focus();return;}if(pass!==saved){alert('비밀번호가 올바르지 않습니다.');field.value='';field.focus();return;}document.getElementById('adminLoginBack').classList.remove('show');window.adminAuthenticated=true;openAdminHome();}
  window.closeAdmin=function(){if(window.adminAuthenticated){openAdminHome();}else{$('adminOverlay').classList.remove('show');}};
  window.exitAdmin=function(){window.adminAuthenticated=false;$('adminOverlay').classList.remove('show');};
  function showAdmin(title,html){$('adminTitle').textContent=title;$('adminContent').innerHTML=html;$('adminOverlay').classList.add('show');const close=$('adminCloseBtn');if(close){close.textContent=title==='관리자 모드'?'나가기':'닫기';close.onclick=title==='관리자 모드'?exitAdmin:closeAdmin;}}
