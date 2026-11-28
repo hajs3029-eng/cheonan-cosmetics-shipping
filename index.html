@@ -58,7 +58,20 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .datepicker-wrap{position:relative}.calendar.show{display:block}.cal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cal-months{display:grid;grid-template-columns:1fr 1fr;gap:14px}.monthbox{border:1px solid #e0e9f6;border-radius:10px;padding:8px}.monthhead{display:flex;justify-content:center;align-items:center;gap:7px;margin-bottom:8px}.monthhead select{border:1px solid #c7d6eb;border-radius:6px;padding:5px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.days span,.days button{padding:7px 2px;border:0;background:transparent;border-radius:7px;font-size:13px}.days .dow{font-weight:900;color:#536984}.days button{cursor:pointer}.days button:hover{background:#eaf2ff}.days button.selected{background:#075cc7;color:white}.days button.inrange{background:#e7f0ff}.cal-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e2eaf5;margin-top:12px;padding-top:10px}.cal-presets{display:flex;flex-wrap:wrap;gap:5px}.cal-presets button{border:1px solid #d3e0f1;background:#f7faff;border-radius:7px;padding:6px 8px;cursor:pointer;font-size:12px}
 .toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#087d35;color:white;padding:12px 22px;border-radius:30px;box-shadow:0 5px 18px #0002;display:none;z-index:40;font-weight:900}.toast.show{display:block}
 @media(max-width:1100px){.layout{grid-template-columns:1fr}.side{min-height:420px}.history-btn{margin-top:20px}.filters{grid-template-columns:1fr 1fr}.kpi{padding:12px}.kpi strong{font-size:22px}}
-@media(max-width:650px){header{padding:0 12px;height:auto;min-height:70px}.brand{font-size:16px}.headright{gap:8px;font-size:11px}.head-meta #clock{font-size:10px}.version{font-size:9px}.system{padding:6px 9px}.kpis{grid-template-columns:1fr;gap:7px}.kpi{height:66px}.layout{display:block}.side{margin-top:10px}.filters{grid-template-columns:1fr}.datepair{flex-wrap:wrap}.calendar{left:-10px}.cal-months{grid-template-columns:1fr}.floor-tag{font-size:14px;padding:6px 10px}}
+@media(max-width:650px){
+ header{padding:0 9px;height:auto;min-height:64px;gap:5px}
+ .brand{font-size:clamp(11px,2.35vw,14px);gap:6px;flex:0 1 38%;min-width:0;white-space:nowrap;letter-spacing:-.8px}
+ .brand .mark{width:32px;height:32px;flex:0 0 32px}
+ .brand>div{min-width:0;white-space:nowrap}
+ .brand small{font-size:clamp(9px,1.9vw,11px);white-space:nowrap;letter-spacing:-.6px}
+ .headright{gap:5px;font-size:clamp(9px,1.8vw,11px);flex:1 1 62%;min-width:0;justify-content:flex-end}
+ .head-meta{min-width:0}
+ .head-meta #clock{font-size:clamp(8px,1.65vw,10px)}
+ .version{font-size:8px}
+ .system{padding:5px 6px;font-size:9px;line-height:1.05;max-width:34%;white-space:normal;text-align:center}
+ .kpis{grid-template-columns:1fr;gap:7px}.kpi{height:66px}.layout{display:block}.side{margin-top:10px}.filters{grid-template-columns:1fr}.datepair{flex-wrap:wrap}.calendar{left:-10px}.cal-months{grid-template-columns:1fr}.floor-tag{font-size:14px;padding:6px 10px}
+ .status-marker{font-size:clamp(5.5px,1.15vw,8px);padding:0 1px;letter-spacing:-.45px;border-radius:4px;white-space:nowrap;line-height:1}
+}
 
 .head-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
 .head-meta #clock{font-size:13px}
@@ -68,7 +81,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 .kpi-click:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 .floor{isolation:isolate}
 .marker-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
- .status-marker{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 2px;border:1px solid rgba(255,255,255,.98);border-radius:6px;transform:translate(-50%,-50%);box-shadow:0 1px 3px #001b3d45;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(5px,.56vw,9px);line-height:1.05;font-weight:800;white-space:normal;text-align:center;overflow:hidden;letter-spacing:-.25px}
+ .status-marker{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 2px;border:1px solid rgba(255,255,255,.98);border-radius:6px;transform:translate(-50%,-50%);box-shadow:0 1px 3px #001b3d45;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(6px,.62vw,9px);line-height:1;font-weight:800;white-space:nowrap;text-align:center;overflow:hidden;letter-spacing:-.25px}
 .status-marker.normal{background:#079638}
 .status-marker.check{background:#f5a400}
 .status-marker.stop{background:#ed3030}
@@ -98,7 +111,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.4</small></span></div>
+ <div class="headright"><span class="system"><i class="dot"></i>시스템 정상 운영</span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.2.5</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -299,7 +312,10 @@ function renderEquipmentMarkers(){
   layer.innerHTML=equipment.filter(e=>e.floor===f).map(e=>{
    let p=markerPositions[e.id],s=getStatus(e),cls=s==='중지'?'stop':s==='점검'?'check':'normal';
    let label=e.id==='LCV-xx'?'대량투입 C/V':e.id==='BCV-xx'?'박스이송 C/V':e.name;
-   return `<button type="button" class="status-marker ${cls}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
+   const floorWidth=layer.clientWidth||layer.parentElement.clientWidth||600;
+   const available=Math.max(18, floorWidth*p.w/100-5);
+   const fittedFont=Math.max(5.2,Math.min(9.5,available/Math.max(1,[...label].length)*1.55));
+   return `<button type="button" class="status-marker ${cls}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;font-size:${fittedFont.toFixed(1)}px" title="${e.name} · ${statusLabel(s)}" aria-label="${e.name} · ${statusLabel(s)}" onclick="event.stopPropagation();selectEquipment('${e.id}')">${label}</button>`;
   }).join('');
  });
 }
