@@ -312,7 +312,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.33</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.34</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -329,7 +329,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
     <button type="button" class="workflow-item state-idle" id="mainWorkflow" onclick="startMainWork()" disabled><span class="workflow-light" aria-hidden="true"></span><b>메인 작업</b></button>
     <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()" disabled><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b></button>
    </div>
-   <p class="workflow-note">평일(월~금) 07:00에 당일 출하작업 완료 상태가 초기화됩니다.<br>평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
+   <p class="workflow-note"><span style="color:#087a3d;font-weight:800">●</span> 평일(월~금) 07:00에 당일 출하작업 완료 상태가 초기화됩니다.<br><span style="color:#1765c5;font-weight:800">▶</span> 평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
    <button class="history-btn" onclick="showHistory()">◷ 이력 조회</button>
   </aside>
   <section class="floors">
