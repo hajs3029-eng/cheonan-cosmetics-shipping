@@ -344,7 +344,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.75</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.76</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -498,9 +498,9 @@ async function hydrateFromSupabase(){
    state.statuses={};
    statusRes.data.forEach(r=>{const target=equipment.find(e=>e.id===r.equipment_id || e.code===r.equipment_id);if(target)state.statuses[target.id]=r.status;});
   }
-  if((logRes.data||[]).length){
+  {
    const knownEventIds=new Set((state.logs||[]).map(x=>x.eventId).filter(Boolean));
-   const incomingLogs=logRes.data.map(r=>{
+   const incomingLogs=(logRes.data||[]).map(r=>{
     let meta={},rawContent=String(r.work_content||'');
     let parsedContent=false;
     try{meta=JSON.parse(rawContent);parsedContent=!!meta&&typeof meta==='object';}catch(_){}
@@ -953,7 +953,38 @@ initSupabaseRealtime();
  window.openAdminHome=function(){showAdmin('관리자 모드',`<div class="admin-grid"><button class="admin-tile" onclick="adminHistory()">🗂 이력 관리 및 삭제<small>기간·설비별 검색 및 다중 삭제</small></button><button class="admin-tile" onclick="adminStats()">📊 통계 및 엑셀 다운로드<small>설비별 현황과 월별 작업 추이</small></button><button class="admin-tile" onclick="adminPassword()">🔐 비밀번호 변경<small>관리자 로그인 비밀번호 설정</small></button><button class="admin-tile" onclick="adminHistoryExport()">⇩ 전체 이력 다운로드<small>전체 작업 이력을 엑셀로 저장</small></button></div>`);};
  window.adminHistory=function(){const d=now(),first=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),today=dateKey(d);showAdmin('이력 관리 및 삭제',`<div class="admin-filters"><label>시작일 <input type="date" id="ahStart" value="${first}"></label><label>종료일 <input type="date" id="ahEnd" value="${today}"></label><select id="ahEquip"><option value="전체">전체 설비</option>${equipment.map(e=>`<option value="${e.id}">${e.floor} ${e.name}</option>`).join('')}</select><select id="ahType"><option value="전체">전체 유형</option>${['정상 복구','점검 / 정비','가동 중지','예방 정비','소터작업 완료','소터작업 취소'].map(t=>`<option>${t}</option>`).join('')}</select><button onclick="renderAdminHistory()">검색</button></div><div class="admin-row"><label><input type="checkbox" id="ahAll" onchange="document.querySelectorAll('.ah-check').forEach(x=>x.checked=this.checked)"> 전체 선택</label><button onclick="deleteAdminSelected()">선택 이력 삭제</button><span id="ahCount" class="admin-note"></span></div><div class="admin-scroll"><table class="admin-table"><thead><tr><th>No</th><th>선택</th><th>일시</th><th>설비</th><th>유형</th><th>내용</th></tr></thead><tbody id="ahRows"></tbody></table></div>`);renderAdminHistory();};
  window.renderAdminHistory=function(){const s=$('ahStart').value,e=$('ahEnd').value,eq=$('ahEquip').value,t=$('ahType').value;window.adminFiltered=(state.logs||[]).filter(x=>(!s||x.time.slice(0,10)>=s)&&(!e||x.time.slice(0,10)<=e)&&(eq==='전체'||x.equipmentId===eq)&&(t==='전체'||x.type===t)).sort((a,b)=>b.time.localeCompare(a.time));$('ahCount').textContent=`검색 ${adminFiltered.length}건`;$('ahRows').innerHTML=adminFiltered.map((x,i)=>`<tr><td>${i+1}</td><td><input class="ah-check" type="checkbox" value="${x.id}"></td><td>${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</td><td>${escapeHtml(x.equipment||'')}</td><td>${escapeHtml(x.type||'')}</td><td>${escapeHtml(x.detail||'')}</td></tr>`).join('')||'<tr><td colspan="6">조회된 이력이 없습니다.</td></tr>';};
- window.deleteAdminSelected=function(){const ids=[...document.querySelectorAll('.ah-check:checked')].map(x=>String(x.value));if(!ids.length){alert('삭제할 이력을 선택해 주세요.');return;}if(!confirm(`선택한 ${ids.length}건의 이력을 삭제하시겠습니까?`))return;state.logs=state.logs.filter(x=>!ids.includes(String(x.id)));save();if(typeof filteredLogs!=='undefined')filteredLogs=filteredLogs.filter(x=>!ids.includes(String(x.id)));renderAdminHistory();if($('historyView')?.classList.contains('active'))searchHistory();showToast(`${ids.length}건의 이력이 삭제되었습니다.`);};
+ window.deleteAdminSelected=async function(){
+  const ids=[...document.querySelectorAll('.ah-check:checked')].map(x=>String(x.value));
+  if(!ids.length){alert('삭제할 이력을 선택해 주세요.');return;}
+  if(!confirm(`선택한 ${ids.length}건의 이력을 서버에서도 삭제하시겠습니까?`))return;
+  if(!supabaseClient){alert('서버에 연결되어 있지 않아 이력을 삭제할 수 없습니다.');return;}
+  const button=[...document.querySelectorAll('#adminContent button')].find(b=>b.textContent.includes('선택 이력 삭제'));
+  if(button){button.disabled=true;button.textContent='삭제 중...';}
+  try{
+   const {data:deletedRows,error}=await supabaseClient.from('shipping_equipment_logs').delete().in('id',ids).select('id');
+   if(error)throw error;
+   const deletedCount=(deletedRows||[]).length;
+   if(deletedCount!==ids.length){
+    await hydrateFromSupabase();
+    renderAdminHistory();
+    alert(`서버에서 ${deletedCount}건만 삭제되었습니다. ${ids.length-deletedCount}건은 삭제되지 않았습니다. Supabase의 shipping_equipment_logs 삭제 권한(RLS)을 확인해 주세요.`);
+    return;
+   }
+   const idSet=new Set(ids);
+   state.logs=(state.logs||[]).filter(x=>!idSet.has(String(x.id)));
+   save();
+   filteredLogs=(filteredLogs||[]).filter(x=>!idSet.has(String(x.id)));
+   renderAdminHistory();
+   if($('historyView')?.classList.contains('active'))searchHistory();
+   showToast(`${deletedCount}건의 이력이 서버에서 삭제되었습니다.`);
+  }catch(err){
+   console.error('이력 서버 삭제 실패:',err);
+   alert('서버에서 이력을 삭제하지 못했습니다.\n오류: '+(err.message||'알 수 없는 오류')+'\nSupabase의 삭제 권한(RLS) 설정을 확인해 주세요.');
+   try{await hydrateFromSupabase();renderAdminHistory();}catch(_){ }
+  }finally{
+   if(button){button.disabled=false;button.textContent='선택 이력 삭제';}
+  }
+ };
  window.adminStats=function(){const d=now(),first=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),today=dateKey(d);showAdmin('통계 및 엑셀 다운로드',`<div class="admin-filters"><label>시작일 <input type="date" id="asStart" value="${first}"></label><label>종료일 <input type="date" id="asEnd" value="${today}"></label><button onclick="renderAdminStats()">통계 조회</button><button onclick="downloadAdminStats()">⇩ 통계 엑셀 다운로드</button></div><div id="adminStatsBody"></div>`);renderAdminStats();};
  window.renderAdminStats=function(){const s=$('asStart').value,e=$('asEnd').value;const logs=state.logs.filter(x=>(!s||x.time.slice(0,10)>=s)&&(!e||x.time.slice(0,10)<=e));const types=['가동 중지','점검 / 정비','정상 복구','예방 정비'];const count=t=>logs.filter(x=>x.type===t).length;let html=`<div class="admin-kpis"><div class="admin-kpi">전체 이력<b>${logs.length}건</b></div><div class="admin-kpi">가동 중지<b>${count('가동 중지')}회</b></div><div class="admin-kpi">예방 정비<b>${count('예방 정비')}회</b></div></div><div class="admin-section"><h3>설비별 현황</h3>`;equipment.forEach(eq=>{const n=logs.filter(x=>x.equipmentId===(eq.code||eq.id));const vals=types.map(t=>n.filter(x=>x.type===t).length);html+=`<div class="admin-section"><b>${eq.floor} · ${eq.name}</b>${types.map((t,i)=>`<div class="admin-chart-row"><span>${t}</span><div class="admin-bar"><i style="width:${n.length?vals[i]/n.length*100:0}%"></i></div><b>${vals[i]}</b></div>`).join('')}</div>`;});html+='</div><div class="admin-section"><h3>월별 추이</h3>';const months={};logs.forEach(x=>{const m=x.time.slice(0,7);months[m]=months[m]||{};months[m][x.type]=(months[m][x.type]||0)+1;});html+=`<div class="admin-scroll"><table class="admin-table"><thead><tr><th>월</th>${types.map(t=>`<th>${t}</th>`).join('')}<th>합계</th></tr></thead><tbody>${Object.keys(months).sort().map(m=>`<tr><td>${m}</td>${types.map(t=>`<td>${months[m][t]||0}</td>`).join('')}<td>${Object.values(months[m]).reduce((a,b)=>a+b,0)}</td></tr>`).join('')||'<tr><td colspan="6">조회된 이력이 없습니다.</td></tr>'}</tbody></table></div></div>`;$('adminStatsBody').innerHTML=html;window.adminStatsData={logs,months,types};};
  window.downloadAdminStats=function(){const d=window.adminStatsData;if(!d){renderAdminStats();return;}const rows=[['구분','설비/월','정상 복구','점검 정비','가동 중지','예방 정비','합계']];equipment.forEach(eq=>{const a=d.logs.filter(x=>x.equipmentId===(eq.code||eq.id));const c=d.types.map(t=>a.filter(x=>x.type===t).length);rows.push(['설비별',eq.floor+' '+eq.name,...c,c.reduce((x,y)=>x+y,0)]);});Object.keys(d.months).sort().forEach(m=>{const c=d.types.map(t=>d.months[m][t]||0);rows.push(['월별',m,...c,c.reduce((x,y)=>x+y,0)]);});rows.push(['종합','전체',...d.types.map(t=>d.logs.filter(x=>x.type===t).length),d.logs.length]);downloadCsv(rows,'설비통계.csv');};
