@@ -334,7 +334,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(max-width:650px){.ps-work-panel{grid-template-columns:1fr;gap:12px;padding:12px}.ps-chute-area{border-right:0;border-bottom:1px solid #d6e2f3;padding:0 0 12px}.ps-chute-area input{max-width:150px}.ps-reason-options{gap:12px 14px}.ps-reason-options label{font-size:13px}}
 </style>
 <script>
-/* v1.3.76: 소터 작업 현황 시작/완료/취소 전용 음성 안내 추가, 오전 작업 자동 시작은 무음 유지 */
+/* v1.3.77: 소터 작업 현황 시작/완료/취소 전용 음성 안내 추가, 오전 작업 자동 시작은 무음 유지 */
 /* v1.3.72: 메인 작업/출하 작업 진행 상태를 Supabase에 저장하고 모든 PC에 동기화 /  설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
 (function(){
  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
@@ -345,7 +345,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.76</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.77</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -433,6 +433,15 @@ let state=JSON.parse(localStorage.getItem(key)||'{}');
 state.statuses=state.statuses||{};state.logs=state.logs||[];state.sorter=state.sorter||{done:false,day:''};state.workflow=state.workflow||{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
 let selectedEquip=null,calStart=null,calEnd=null,calViewA=new Date(now().getFullYear(),now().getMonth(),1),calViewB=new Date(now().getFullYear(),now().getMonth(),1);let filteredLogs=[];
 let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false, remotePollTimer=null;
+const announcedRemoteEventIds=new Set();
+function dispatchRemoteLogAnnouncement(log){
+ if(!log||!log.eventId||announcedRemoteEventIds.has(log.eventId))return;
+ announcedRemoteEventIds.add(log.eventId);
+ if(log.equipmentId==='WORKFLOW'){
+  if(typeof window.announceRemoteWorkflow==='function')window.announceRemoteWorkflow(log);
+ }else if(typeof window.announceRemoteStatus==='function')window.announceRemoteStatus(log);
+ if(announcedRemoteEventIds.size>3000){const keep=[...announcedRemoteEventIds].slice(-1500);announcedRemoteEventIds.clear();keep.forEach(id=>announcedRemoteEventIds.add(id));}
+}
 function save(){localStorage.setItem(key,JSON.stringify(state));}
 function supabaseConfigured(){return !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);}
 function makeEventId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():('evt-'+Date.now()+'-'+Math.random().toString(16).slice(2));}
@@ -517,13 +526,7 @@ async function hydrateFromSupabase(){
    });
    // 최초 접속 시 과거 이력을 읽는 것은 알리지 않고, 접속 이후 새로 들어온 원격 변경만 안내
    if(remoteRealtimeReady){
-    incomingLogs.filter(x=>x.eventId&&!knownEventIds.has(x.eventId)).reverse().forEach(x=>{
-     if(x.equipmentId==='WORKFLOW'){
-      if(typeof window.announceRemoteWorkflow==='function')window.announceRemoteWorkflow(x);
-      return;
-     }
-     if(typeof window.announceRemoteStatus==='function')window.announceRemoteStatus(x);
-    });
+    incomingLogs.filter(x=>x.eventId&&!knownEventIds.has(x.eventId)).reverse().forEach(dispatchRemoteLogAnnouncement);
    }
    state.logs=incomingLogs;
   }
@@ -556,7 +559,16 @@ async function initSupabaseRealtime(){
  realtimeChannel=supabaseClient.channel('shipping-monitor-live')
   // 실제 생성한 shipping_ 테이블을 구독해야 다른 기기의 변경을 수신할 수 있음
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_statuses'},()=>hydrateFromSupabase())
-  .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_logs'},()=>hydrateFromSupabase())
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'shipping_equipment_logs'},(payload)=>{
+   if(remoteRealtimeReady&&payload?.new){
+    const r=payload.new;let meta={};
+    try{meta=JSON.parse(String(r.work_content||''))||{};}catch(_){}
+    const raw=String(r.work_content||'');
+    const log={eventId:meta.eventId||('remote-'+r.id),equipmentId:r.equipment_id||'',equipment:meta.equipment||(r.equipment_name||'').replace(/^(전체|3층|1층)\s*/,''),floor:meta.floor||'전체',status:r.status||'',type:meta.event_type||r.status||'',detail:typeof meta.detail==='string'?meta.detail:(!raw.startsWith('{')?raw:'')};
+    dispatchRemoteLogAnnouncement(log);
+   }
+   hydrateFromSupabase();
+  })
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_sorter_status'},()=>hydrateFromSupabase())
   .subscribe((status)=>{
    if(status==='SUBSCRIBED'){
