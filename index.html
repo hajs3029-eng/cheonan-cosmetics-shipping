@@ -343,7 +343,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.63</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.64</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -463,7 +463,7 @@ async function persistEquipmentStatus(equipmentId,status,log){
    equipment_name:log.floor+' '+log.equipment,
    status:log.status||log.type||'',
    work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
-   created_at:log.time||new Date().toISOString()
+   occurred_at:log.time||new Date().toISOString()
   });
   if(logError)throw logError;
  }catch(err){console.error('Supabase 설비 상태 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
@@ -481,7 +481,7 @@ async function persistSorterState(log){
    equipment_name:log.floor+' '+log.equipment,
    status:log.status||log.type||'',
    work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
-   created_at:log.time||new Date().toISOString()
+   occurred_at:log.time||new Date().toISOString()
   });
   if(logError)throw logError;
  }catch(err){console.error('Supabase 소터 상태 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
@@ -492,7 +492,7 @@ async function hydrateFromSupabase(){
   remoteHydrating=true;
   const [statusRes,logRes,sorterRes]=await Promise.all([
    supabaseClient.from('shipping_equipment_statuses').select('equipment_id,status'),
-   supabaseClient.from('shipping_equipment_logs').select('id,equipment_id,equipment_name,status,work_content,created_at').order('created_at',{ascending:false}).limit(2000),
+   supabaseClient.from('shipping_equipment_logs').select('id,equipment_id,equipment_name,status,work_content,occurred_at').order('occurred_at',{ascending:false}).limit(2000),
    supabaseClient.from('shipping_sorter_status').select('work_status').eq('id',1).maybeSingle()
   ]);
   if(statusRes.error)throw statusRes.error;
@@ -506,7 +506,7 @@ async function hydrateFromSupabase(){
    const knownEventIds=new Set((state.logs||[]).map(x=>x.eventId).filter(Boolean));
    const incomingLogs=logRes.data.map(r=>{
     let meta={};try{meta=JSON.parse(r.work_content||'{}');}catch(_){}
-    return {id:r.id,eventId:meta.eventId||('remote-'+r.id),time:r.created_at,
+    return {id:r.id,eventId:meta.eventId||('remote-'+r.id),time:r.occurred_at,
      floor:meta.floor||((r.equipment_name||'').startsWith('3층')?'3층':(r.equipment_name||'').startsWith('1층')?'1층':'전체'),
      equipment:meta.equipment||(r.equipment_name||'').replace(/^(3층|1층)\\s*/, ''),
      equipmentId:r.equipment_id,prev:meta.previous_status||'',status:r.status||'',
@@ -659,7 +659,7 @@ function addWorkflowLog(type,detail,prev,status){
 }
 async function persistWorkflowLog(log){
  if(!supabaseClient||remoteHydrating)return;
- try{const {error}=await supabaseClient.from('shipping_equipment_logs').insert({equipment_id:log.equipmentId||'WORKFLOW',equipment_name:log.floor+' '+log.equipment,status:log.status||log.type||'',work_content:JSON.stringify({eventId:log.eventId,floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:''}),created_at:log.time||new Date().toISOString()});if(error)throw error;}
+ try{const {error}=await supabaseClient.from('shipping_equipment_logs').insert({equipment_id:log.equipmentId||'WORKFLOW',equipment_name:log.floor+' '+log.equipment,status:log.status||log.type||'',work_content:JSON.stringify({eventId:log.eventId,floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:''}),occurred_at:log.time||new Date().toISOString()});if(error)throw error;}
  catch(err){console.error('출하 작업 이력 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
 }
 function startMainWork(){
