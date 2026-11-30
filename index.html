@@ -419,7 +419,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // Supabase 연결 정보: 실제 서버 설정 시 아래 두 값을 입력합니다.
-const SUPABASE_CONFIG = { url: "", anonKey: "" };
+const SUPABASE_CONFIG = { url: "https://ovetqiqpbhizlmrovadq.supabase.co", anonKey: "sb_publishable_T8DgwptX4eTcBYKTLYvWLg_LTyqS_vR" };
 const equipment = [
  {floor:'3층',id:'PS-02',name:'P/S 2호기'},{floor:'3층',id:'PS-01',name:'P/S 1호기'},
  {floor:'3층',id:'DPS-04',name:'DPS 4호기'},{floor:'3층',id:'DPS-03',name:'DPS 3호기'},{floor:'3층',id:'DPS-02',name:'DPS 2호기'},{floor:'3층',id:'DPS-01',name:'DPS 1호기'},
@@ -454,11 +454,11 @@ function setConnectionLabel(text,ok=false){
 async function persistEquipmentStatus(equipmentId,status,log){
  if(!supabaseClient||remoteHydrating)return;
  try{
-  const {error:statusError}=await supabaseClient.from('equipment_statuses').upsert({
+  const {error:statusError}=await supabaseClient.from('shipping_equipment_statuses').upsert({
    equipment_id:equipmentId,status,updated_at:new Date().toISOString()
   },{onConflict:'equipment_id'});
   if(statusError)throw statusError;
-  const {error:logError}=await supabaseClient.from('equipment_logs').insert({
+  const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
    event_id:log.eventId||makeEventId(),occurred_at:log.time,floor:log.floor,
    equipment:log.equipment,equipment_id:equipmentId,previous_status:log.prev||'',
    current_status:log.status||'',event_type:log.type,detail:log.detail||'',
@@ -470,12 +470,12 @@ async function persistEquipmentStatus(equipmentId,status,log){
 async function persistSorterState(log){
  if(!supabaseClient||remoteHydrating)return;
  try{
-  const {error}=await supabaseClient.from('sorter_status').upsert({
-   id:1,done:!!state.sorter.done,work_day:state.sorter.day,
+  const {error}=await supabaseClient.from('shipping_sorter_status').upsert({
+   id:1,work_status:JSON.stringify({done:!!state.sorter.done,day:state.sorter.day}),
    updated_at:new Date().toISOString()
   },{onConflict:'id'});
   if(error)throw error;
-  const {error:logError}=await supabaseClient.from('equipment_logs').insert({
+  const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
    event_id:log.eventId||makeEventId(),occurred_at:log.time,floor:log.floor,
    equipment:log.equipment,equipment_id:log.equipmentId,
    previous_status:log.prev||'',current_status:log.status||'',
@@ -489,9 +489,9 @@ async function hydrateFromSupabase(){
  try{
   remoteHydrating=true;
   const [statusRes,logRes,sorterRes]=await Promise.all([
-   supabaseClient.from('equipment_statuses').select('equipment_id,status'),
-   supabaseClient.from('equipment_logs').select('*').order('occurred_at',{ascending:false}).limit(2000),
-   supabaseClient.from('sorter_status').select('done,work_day').eq('id',1).maybeSingle()
+   supabaseClient.from('shipping_equipment_statuses').select('equipment_id,status'),
+   supabaseClient.from('shipping_equipment_logs').select('*').order('occurred_at',{ascending:false}).limit(2000),
+   supabaseClient.from('shipping_sorter_status').select('work_status').eq('id',1).maybeSingle()
   ]);
   if(statusRes.error)throw statusRes.error;
   if(logRes.error)throw logRes.error;
@@ -507,7 +507,7 @@ async function hydrateFromSupabase(){
     type:r.event_type,detail:r.detail,operator:r.operator
    }));
   }
-  if(sorterRes.data)state.sorter={done:!!sorterRes.data.done,day:sorterRes.data.work_day||''};
+  if(sorterRes.data){try{const parsed=JSON.parse(sorterRes.data.work_status||'{}');state.sorter={done:!!parsed.done,day:parsed.day||''};}catch(_){state.sorter={done:false,day:''};}}
   save();
   updateKpis();refreshSorter();renderEquipmentMarkers();
   if(document.getElementById('historyView').classList.contains('active'))searchHistory();
@@ -523,9 +523,9 @@ async function initSupabaseRealtime(){
  supabaseClient=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
  await hydrateFromSupabase();
  realtimeChannel=supabaseClient.channel('shipping-monitor-live')
-  .on('postgres_changes',{event:'*',schema:'public',table:'equipment_statuses'},()=>hydrateFromSupabase())
-  .on('postgres_changes',{event:'*',schema:'public',table:'equipment_logs'},()=>hydrateFromSupabase())
-  .on('postgres_changes',{event:'*',schema:'public',table:'sorter_status'},()=>hydrateFromSupabase())
+  .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_statuses'},()=>hydrateFromSupabase())
+  .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_logs'},()=>hydrateFromSupabase())
+  .on('postgres_changes',{event:'*',schema:'public',table:'shipping_sorter_status'},()=>hydrateFromSupabase())
   .subscribe((status)=>{
    if(status==='SUBSCRIBED')setConnectionLabel('실시간 서버 연결',true);
    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setConnectionLabel('실시간 연결 재시도 중');
@@ -632,7 +632,7 @@ function addWorkflowLog(type,detail,prev,status){
 }
 async function persistWorkflowLog(log){
  if(!supabaseClient||remoteHydrating)return;
- try{const {error}=await supabaseClient.from('equipment_logs').insert({event_id:log.eventId,occurred_at:log.time,floor:log.floor,equipment:log.equipment,equipment_id:log.equipmentId,previous_status:log.prev||'',current_status:log.status||'',event_type:log.type,detail:log.detail||'',operator:''});if(error)throw error;}
+ try{const {error}=await supabaseClient.from('shipping_equipment_logs').insert({event_id:log.eventId,occurred_at:log.time,floor:log.floor,equipment:log.equipment,equipment_id:log.equipmentId,previous_status:log.prev||'',current_status:log.status||'',event_type:log.type,detail:log.detail||'',operator:''});if(error)throw error;}
  catch(err){console.error('출하 작업 이력 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
 }
 function startMainWork(){
