@@ -334,7 +334,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(max-width:650px){.ps-work-panel{grid-template-columns:1fr;gap:12px;padding:12px}.ps-chute-area{border-right:0;border-bottom:1px solid #d6e2f3;padding:0 0 12px}.ps-chute-area input{max-width:150px}.ps-reason-options{gap:12px 14px}.ps-reason-options label{font-size:13px}}
 </style>
 <script>
-/* v1.3.65: Supabase 로그 시간 컬럼을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
+/* v1.3.67: 설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
 (function(){
  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
  if(standalone) document.documentElement.classList.add('is-standalone');
@@ -344,7 +344,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.66</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.67</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -447,8 +447,10 @@ function setConnectionLabel(text,ok=false){
 
 async function persistEquipmentStatus(equipmentId,status,log){
  if(!supabaseClient||remoteHydrating)throw new Error('서버에 연결되어 있지 않습니다.');
+ const equipmentName=[log?.floor,log?.equipment].filter(Boolean).join(' ').trim();
+ if(!equipmentName)throw new Error('설비명이 없어 서버에 저장할 수 없습니다.');
  const {error:statusError}=await supabaseClient.from('shipping_equipment_statuses').upsert({
-  equipment_id:equipmentId,status,updated_at:new Date().toISOString()
+  equipment_id:equipmentId,equipment_name:equipmentName,status,updated_at:new Date().toISOString()
  },{onConflict:'equipment_id'});
  if(statusError)throw statusError;
  const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
@@ -885,7 +887,8 @@ initSupabaseRealtime();
  const oldRender=window.renderEquipmentMarkers;
  window.renderEquipmentMarkers=function(){oldRender();document.querySelectorAll('.status-marker').forEach(el=>{const title=el.getAttribute('title')||'';const eq=equipment.find(e=>title.startsWith(e.name+' ·'));if(eq&&state.statuses[eq.id]==='예방')el.classList.add('preventive')});};
  const oldSaveStatus=window.saveStatus;
- window.saveStatus=function(){const next=$('newStatus')?.value;if(next!=='예방'){oldSaveStatus();return;}const prev=getStatus(selectedEquip),detail=$('workText').value.trim();if(prev===next){alert('현재와 동일한 상태입니다.');return;}const log={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type:'예방 정비',detail:detail,operator:$('operator').value.trim()};state.statuses[selectedEquip.id]=next;state.logs.unshift(log);save();persistEquipmentStatus(selectedEquip.id,next,log);closeModal('statusModal');updateKpis();renderEquipmentMarkers();showToast(selectedEquip.name+' 예방 정비 상태로 변경되었습니다.');};
+ // 모든 상태 변경은 공통 저장 절차를 사용해 서버 저장 성공 후에만 화면 상태를 갱신합니다.
+ window.saveStatus=function(){oldSaveStatus();};
  const oldUpdateReason=window.updateReasonLabel;window.updateReasonLabel=function(){oldUpdateReason();};
  // Buttons beside history navigation on home and history view.
  function addAdminButtons(){
