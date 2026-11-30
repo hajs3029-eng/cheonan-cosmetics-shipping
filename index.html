@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.54</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.55</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -1045,4 +1045,49 @@ function closeEquipmentFullscreen(){
  #statusModal .status-choice i{width:12px;height:12px;flex-basis:12px}
 }
 </style>
+
+<style>
+/* v1.3.55: 전체화면에서 v1.3.50 PC 도면 자동높이 규칙이 이미지 표시를 덮어쓰지 않도록 우선순위 보정 */
+@media (min-width:1101px){
+  .floors:fullscreen{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    grid-template-rows:none !important;
+  }
+  .floors:fullscreen > #floor3,
+  .floors:fullscreen > #floor1{
+    position:relative !important;
+    display:block !important;
+    flex:1 1 0 !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    aspect-ratio:auto !important;
+    align-self:stretch !important;
+    overflow:hidden !important;
+  }
+  .floors:fullscreen > #floor3 > img,
+  .floors:fullscreen > #floor1 > img{
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    max-width:none !important;
+    max-height:none !important;
+    object-fit:fill !important;
+  }
+  .floors:fullscreen > #floor3 > .marker-layer,
+  .floors:fullscreen > #floor1 > .marker-layer{
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    z-index:4 !important;
+  }
+}
+</style>
+
 </body></html>
