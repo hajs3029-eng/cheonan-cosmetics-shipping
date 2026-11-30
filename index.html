@@ -1297,7 +1297,7 @@ function closeEquipmentFullscreen(){
    .replace(/\d+/g,n=>numberToSinoKorean(n));
  }
  function announcementText(floor,equipmentName,status,detail){
-  let spokenName=String(equipmentName||'').replace(/^P\/S\s*/,'피스소터 ');
+  let spokenName=String(equipmentName||'').replace(/^B\/S\s*\(\s*박스\s*소터\s*\)$/,'박스소터').replace(/^P\/S\s*/,'피스소터 ');
   const prefix=(floor?floor+' ':'')+spokenName;
   const reason=normalizeSpokenNumbers(String(detail||'').trim());
   const statusSentence=status==='점검 정비 중입니다'?'점검 정비 중입니다.':`${status}되었습니다.`;
