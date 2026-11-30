@@ -344,7 +344,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.76</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.77</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -431,7 +431,7 @@ const key='cheonan_shipping_monitor_v1';
 let state=JSON.parse(localStorage.getItem(key)||'{}');
 state.statuses=state.statuses||{};state.logs=state.logs||[];state.sorter=state.sorter||{done:false,day:''};state.workflow=state.workflow||{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
 let selectedEquip=null,calStart=null,calEnd=null,calViewA=new Date(now().getFullYear(),now().getMonth(),1),calViewB=new Date(now().getFullYear(),now().getMonth(),1);let filteredLogs=[];
-let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false, remotePollTimer=null;
+let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false, remotePollTimer=null, serverReady=false, workflowCommitBusy=false, sorterCommitBusy=false;
 function save(){localStorage.setItem(key,JSON.stringify(state));}
 function supabaseConfigured(){return !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);}
 function makeEventId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():('evt-'+Date.now()+'-'+Math.random().toString(16).slice(2));}
@@ -464,23 +464,25 @@ async function persistEquipmentStatus(equipmentId,status,log){
  return true;
 }
 
-async function persistSorterState(log){
- if(!supabaseClient||remoteHydrating)return;
- try{
-  const {error}=await supabaseClient.from('shipping_sorter_status').upsert({
-   id:1,work_status:JSON.stringify({done:!!state.sorter.done,day:state.sorter.day,workflow:state.workflow}),
-   updated_at:new Date().toISOString()
-  },{onConflict:'id'});
-  if(error)throw error;
-  const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
-   equipment_id:log.equipmentId||'',
-   equipment_name:log.floor+' '+log.equipment,
-   status:log.status||log.type||'',
-   work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
-   occurred_at:log.time||new Date().toISOString()
-  });
-  if(logError)throw logError;
- }catch(err){console.error('Supabase 소터 상태 저장 실패:',err);alert('소터 상태 저장에 실패했습니다.\n오류: '+(err.message||'알 수 없는 오류'));}
+async function persistSorterState(nextSorter, nextWorkflow, log){
+ if(!supabaseClient||!serverReady||remoteHydrating)throw new Error('서버 연결이 확인되지 않았습니다. 연결 후 다시 시도해 주세요.');
+ const {error}=await supabaseClient.from('shipping_sorter_status').upsert({
+  id:1,work_status:JSON.stringify({done:!!nextSorter.done,day:nextSorter.day,workflow:nextWorkflow}),
+  updated_at:new Date().toISOString()
+ },{onConflict:'id'});
+ if(error)throw error;
+ const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
+  equipment_id:log.equipmentId||'',equipment_name:log.floor+' '+log.equipment,
+  status:log.status||log.type||'',
+  work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
+  occurred_at:log.time||new Date().toISOString()
+ });
+ if(logError){
+  // 이력 기록이 실패하면 상태도 이전 값으로 되돌립니다.
+  await supabaseClient.from('shipping_sorter_status').upsert({id:1,work_status:JSON.stringify({done:!!state.sorter.done,day:state.sorter.day,workflow:state.workflow}),updated_at:new Date().toISOString()},{onConflict:'id'});
+  throw logError;
+ }
+ return true;
 }
 async function hydrateFromSupabase(){
  if(!supabaseClient||remoteHydrating)return;
@@ -494,9 +496,9 @@ async function hydrateFromSupabase(){
   if(statusRes.error)throw statusRes.error;
   if(logRes.error)throw logRes.error;
   if(sorterRes.error)throw sorterRes.error;
-  if((statusRes.data||[]).length){
+  {
    state.statuses={};
-   statusRes.data.forEach(r=>{const target=equipment.find(e=>e.id===r.equipment_id || e.code===r.equipment_id);if(target)state.statuses[target.id]=r.status;});
+   (statusRes.data||[]).forEach(r=>{const target=equipment.find(e=>e.id===r.equipment_id || e.code===r.equipment_id);if(target)state.statuses[target.id]=r.status;});
   }
   {
    const knownEventIds=new Set((state.logs||[]).map(x=>x.eventId).filter(Boolean));
@@ -527,21 +529,16 @@ async function hydrateFromSupabase(){
   if(sorterRes.data){try{
    const parsed=JSON.parse(sorterRes.data.work_status||'{}');
    state.sorter={done:!!parsed.done,day:parsed.day||''};
-   if(parsed.workflow&&typeof parsed.workflow==='object'){
-    state.workflow={
-     day:parsed.workflow.day||'',
-     morningStarted:!!parsed.workflow.morningStarted,
-     mainStarted:!!parsed.workflow.mainStarted,
-     shipmentDone:!!parsed.workflow.shipmentDone
-    };
-   }
-  }catch(_){state.sorter={done:false,day:''};}}
+   state.workflow=parsed.workflow&&typeof parsed.workflow==='object'?{day:parsed.workflow.day||'',morningStarted:!!parsed.workflow.morningStarted,mainStarted:!!parsed.workflow.mainStarted,shipmentDone:!!parsed.workflow.shipmentDone}:{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
+  }catch(_){state.sorter={done:false,day:''};state.workflow={day:'',morningStarted:false,mainStarted:false,shipmentDone:false};}}else{state.sorter={done:false,day:''};state.workflow={day:'',morningStarted:false,mainStarted:false,shipmentDone:false};}
   save();
   refreshWorkflow();
   updateKpis();renderEquipmentMarkers();
   if(document.getElementById('historyView').classList.contains('active'))searchHistory();
+  serverReady=true;
   setConnectionLabel('실시간 서버 연결',true);
  }catch(err){
+  serverReady=false;
   console.error('Supabase 데이터 동기화 실패:',err);
  }finally{remoteHydrating=false;}
 }
@@ -580,7 +577,7 @@ function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart
 function stamp(){return now().toLocaleString('ko-KR',{hour12:false}).replace(/\./g,'-').replace(/\s/g,' ').replace(/- /g,' ')}
 function clock(){document.getElementById('clock').textContent=now().toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false})}
 setInterval(clock,1000);clock();setInterval(refreshWorkflow,1000);
-function resetSorterIfNeeded(){let d=now();if(!isWeekday(d)||d.getHours()<7)return;let target=dateKey(d);if(state.sorter.day!==target){state.sorter={done:false,day:target};save();}}
+function resetSorterIfNeeded(){let d=now();if(!isWeekday(d)||d.getHours()<7||!serverReady||sorterCommitBusy)return;let target=dateKey(d);if(state.sorter.day!==target){sorterCommitBusy=true;const next={done:false,day:target};persistSorterState(next,state.workflow,{equipmentId:'BS-01',floor:'1층',equipment:'B/S',type:'소터작업 일일 초기화',status:'초기화',detail:'평일 오전 07:00 자동 초기화',time:d.toISOString(),eventId:makeEventId()}).then(()=>{state.sorter=next;save();}).catch(err=>{console.error('소터 자동 초기화 실패:',err);}).finally(()=>{sorterCommitBusy=false;});}}
 function getStatus(e){return state.statuses[e.id]||'정상'}
 function displayEquipmentCode(e){return ''} // 고유 설비번호는 화면에 표시하지 않음
 const markerPositions={
@@ -651,8 +648,23 @@ function updateKpis(){let c={정상:0,점검:0,중지:0,예방:0};equipment.forE
 function isWeekday(d){return d.getDay()>=1&&d.getDay()<=5;}
 function ensureWorkflowDay(){
  const d=now(),today=dateKey(d);
- if(state.workflow.day!==today){state.workflow={day:today,morningStarted:false,mainStarted:false,shipmentDone:false};save();persistWorkflowState();}
- if(isWeekday(d)&&d.getHours()>=9&&!state.workflow.morningStarted){state.workflow.morningStarted=true;save();persistWorkflowState();addWorkflowLog('오전 작업 자동 시작','평일 오전 09:00 자동 시작','대기','오전 작업 진행 중');}
+ if(!serverReady||workflowCommitBusy)return;
+ if(state.workflow.day!==today){
+  const next={day:today,morningStarted:false,mainStarted:false,shipmentDone:false};
+  workflowCommitBusy=true;
+  persistWorkflowState(next,state.sorter).then(()=>{state.workflow=next;save();refreshWorkflow();})
+   .catch(err=>{console.error('출하 작업 일일 초기화 실패:',err);showToast('서버 연결이 확인되지 않아 작업 상태를 초기화하지 못했습니다.');})
+   .finally(()=>{workflowCommitBusy=false;});
+  return;
+ }
+ if(isWeekday(d)&&d.getHours()>=9&&!state.workflow.morningStarted){
+  const next={...state.workflow,morningStarted:true};
+  const log={id:Date.now(),eventId:makeEventId(),time:d.toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev:'대기',status:'오전 작업 진행 중',type:'오전 작업 자동 시작',detail:'평일 오전 09:00 자동 시작',operator:''};
+  workflowCommitBusy=true;
+  (async()=>{await persistWorkflowState(next,state.sorter);await persistWorkflowLog(log);state.workflow=next;state.logs.unshift(log);save();refreshWorkflow();})()
+   .catch(err=>{console.error('오전 작업 자동 시작 서버 저장 실패:',err);showToast('서버 연결 문제로 오전 작업 자동 시작을 처리하지 못했습니다.');})
+   .finally(()=>{workflowCommitBusy=false;});
+ }
 }
 function refreshWorkflow(){
  ensureWorkflowDay();
@@ -665,64 +677,74 @@ function refreshWorkflow(){
  const mainState=!w.mainStarted?'idle':(w.shipmentDone?'done':'active');
  const shipmentState=w.shipmentDone?'done':'idle';
  [[morning,morningState],[main,mainState],[shipment,shipmentState]].forEach(([el,stateName])=>{el.classList.remove('state-idle','state-active','state-done');el.classList.add('state-'+stateName);});
- // 시작 후에도 다시 누를 수 있게 하여 취소 동작을 지원
- main.disabled=!w.morningStarted;
- shipment.disabled=!w.mainStarted;
+ main.disabled=!serverReady||!w.morningStarted||workflowCommitBusy;
+ shipment.disabled=!serverReady||!w.mainStarted||workflowCommitBusy;
 }
-function addWorkflowLog(type,detail,prev,status){
- const log={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev,status,type,detail,operator:''};
- state.logs.unshift(log);save();persistWorkflowState();persistWorkflowLog(log);
- if(typeof window.announceWorkflowEvent==='function')window.announceWorkflowEvent(log);
+function makeWorkflowLog(type,detail,prev,status){
+ return {id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev,status,type,detail,operator:''};
 }
-async function persistWorkflowState(){
- if(!supabaseClient||remoteHydrating)return;
- try{
-  const {error}=await supabaseClient.from('shipping_sorter_status').upsert({
-   id:1,
-   work_status:JSON.stringify({done:!!state.sorter.done,day:state.sorter.day,workflow:state.workflow}),
-   updated_at:new Date().toISOString()
-  },{onConflict:'id'});
-  if(error)throw error;
- }catch(err){
-  console.error('출하 작업 진행 상태 서버 저장 실패:',err);
-  showToast('작업 진행 상태를 서버에 저장하지 못했습니다.');
- }
+async function persistWorkflowState(nextWorkflow,nextSorter=state.sorter){
+ if(!supabaseClient||!serverReady||remoteHydrating)throw new Error('서버 연결이 확인되지 않았습니다. 연결 후 다시 시도해 주세요.');
+ const {error}=await supabaseClient.from('shipping_sorter_status').upsert({id:1,work_status:JSON.stringify({done:!!nextSorter.done,day:nextSorter.day,workflow:nextWorkflow}),updated_at:new Date().toISOString()},{onConflict:'id'});
+ if(error)throw error;
+ return true;
 }
 async function persistWorkflowLog(log){
- if(!supabaseClient||remoteHydrating)return;
- try{const {error}=await supabaseClient.from('shipping_equipment_logs').insert({equipment_id:log.equipmentId||'WORKFLOW',equipment_name:log.floor+' '+log.equipment,status:log.status||log.type||'',work_content:JSON.stringify({eventId:log.eventId,floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:''}),occurred_at:log.time||new Date().toISOString()});if(error)throw error;}
- catch(err){console.error('출하 작업 이력 저장 실패:',err);console.error('출하 작업 이력을 서버에 저장하지 못했습니다.',err.message||err);}
+ if(!supabaseClient||!serverReady||remoteHydrating)throw new Error('서버 연결이 확인되지 않았습니다.');
+ const {error}=await supabaseClient.from('shipping_equipment_logs').insert({equipment_id:log.equipmentId||'WORKFLOW',equipment_name:log.floor+' '+log.equipment,status:log.status||log.type||'',work_content:JSON.stringify({eventId:log.eventId,floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:''}),occurred_at:log.time||new Date().toISOString()});
+ if(error)throw error;
+ return true;
 }
-function startMainWork(){
- ensureWorkflowDay();
+async function commitWorkflow(next,log,successMessage){
+ if(!serverReady||!supabaseClient){showToast('서버 연결이 끊겨 작업 상태를 변경할 수 없습니다.');return;}
+ if(workflowCommitBusy)return;
+ workflowCommitBusy=true;refreshWorkflow();
+ const previous={...state.workflow};
+ try{
+  await persistWorkflowState(next,state.sorter);
+  try{await persistWorkflowLog(log);}catch(logError){await persistWorkflowState(previous,state.sorter);throw logError;}
+  state.workflow=next;state.logs.unshift(log);save();refreshWorkflow();
+  if(typeof window.announceWorkflowEvent==='function')window.announceWorkflowEvent(log);
+  showToast(successMessage);
+ }catch(err){
+  console.error('출하 작업 상태 저장 실패:',err);
+  showToast('서버 저장에 실패했습니다. 작업 상태는 변경되지 않았습니다.');
+  try{await hydrateFromSupabase();}catch(_){ }
+ }finally{workflowCommitBusy=false;refreshWorkflow();}
+}
+async function startMainWork(){
+ if(!serverReady){showToast('서버 연결이 끊겨 작업 상태를 변경할 수 없습니다.');return;}
  if(!state.workflow.morningStarted){showToast('오전 작업이 시작된 후 진행할 수 있습니다.');return;}
+ let next,log,message;
  if(state.workflow.mainStarted){
   if(!confirm('메인 작업 시작을 취소하시겠습니까?'))return;
-  state.workflow.mainStarted=false;
-  state.workflow.shipmentDone=false;
-  save();persistWorkflowState();
-  addWorkflowLog('메인 작업 시작 취소','메인 작업 시작 취소 처리','메인 작업 진행 중','오전 작업');
-  refreshWorkflow();
-  showToast('메인 작업 시작이 취소되었습니다.');
-  return;
+  next={...state.workflow,mainStarted:false,shipmentDone:false};
+  log=makeWorkflowLog('메인 작업 시작 취소','메인 작업 시작 취소 처리','메인 작업 진행 중','오전 작업');
+  message='메인 작업 시작 처리가 취소되었습니다.';
+ }else{
+  if(!confirm('메인 작업을 진행하시겠습니까?'))return;
+  next={...state.workflow,mainStarted:true};
+  log=makeWorkflowLog('메인 작업 시작','메인 작업 진행 시작','오전 작업','메인 작업 진행 중');
+  message='메인 작업이 시작되었습니다.';
  }
- if(!confirm('메인 작업을 진행하시겠습니까?'))return;
- state.workflow.mainStarted=true;save();persistWorkflowState();addWorkflowLog('메인 작업 시작','메인 작업 진행 시작','오전 작업','메인 작업 진행 중');refreshWorkflow();showToast('메인 작업이 시작되었습니다.');
+ await commitWorkflow(next,log,message);
 }
-function completeShipment(){
- ensureWorkflowDay();
+async function completeShipment(){
+ if(!serverReady){showToast('서버 연결이 끊겨 작업 상태를 변경할 수 없습니다.');return;}
  if(!state.workflow.mainStarted){showToast('메인 작업 시작 후 완료 처리할 수 있습니다.');return;}
+ let next,log,message;
  if(state.workflow.shipmentDone){
   if(!confirm('당일 출하작업 완료 처리를 취소하시겠습니까?'))return;
-  state.workflow.shipmentDone=false;
-  save();persistWorkflowState();
-  addWorkflowLog('당일 출하작업 완료 취소','당일 출하작업 완료 처리 취소','당일 출하작업 완료','메인 작업 진행 중');
-  refreshWorkflow();
-  showToast('당일 출하작업 완료 처리가 취소되었습니다.');
-  return;
+  next={...state.workflow,shipmentDone:false};
+  log=makeWorkflowLog('당일 출하작업 완료 취소','당일 출하작업 완료 처리 취소','당일 출하작업 완료','메인 작업 진행 중');
+  message='당일 출하작업 완료 처리가 취소되었습니다.';
+ }else{
+  if(!confirm('당일 출하작업을 완료하였습니까?'))return;
+  next={...state.workflow,shipmentDone:true};
+  log=makeWorkflowLog('당일 출하작업 완료','당일 출하작업 완료 처리','메인 작업 진행 중','당일 출하작업 완료');
+  message='당일 출하작업이 완료되었습니다.';
  }
- if(!confirm('당일 출하작업을 완료하였습니까?'))return;
- state.workflow.shipmentDone=true;save();persistWorkflowState();addWorkflowLog('당일 출하작업 완료','당일 출하작업 완료 처리','메인 작업 진행 중','당일 출하작업 완료');refreshWorkflow();showToast('당일 출하작업이 완료되었습니다.');
+ await commitWorkflow(next,log,message);
 }
 function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${displayEquipmentCode(e)?displayEquipmentCode(e)+' · ':''}${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
 function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':'가동 중지'}
@@ -754,16 +776,28 @@ async function saveStatus(){
   if(saveButton){saveButton.disabled=false;saveButton.textContent='저장';}
  }
 }
-function toggleSorter(){
+async function toggleSorter(){
+ if(!serverReady||!supabaseClient){showToast('서버 연결이 끊겨 소터 상태를 변경할 수 없습니다.');return;}
+ if(sorterCommitBusy)return;
  resetSorterIfNeeded();
+ if(sorterCommitBusy)return;
  const completing=!state.sorter.done;
  const message=completing?'당일 소터작업 완료처리 하시겠습니까?':'소터작업 완료처리를 취소 하시겠습니까?';
  if(!confirm(message))return;
- state.sorter.done=completing;
- state.sorter.day=state.sorter.day||dateKey(now());
+ sorterCommitBusy=true;
+ const previous={...state.sorter};
+ const next={done:completing,day:state.sorter.day||dateKey(now())};
  const sorterLog={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'1층',equipment:'B/S',equipmentId:'BS-01',prev:completing?'완료 전':'완료',status:completing?'완료':'완료 전',type:completing?'소터작업 완료':'소터작업 취소',detail:completing?'당일 소터작업 완료 처리':'당일 소터작업 완료 처리 취소',operator:''};
- state.logs.unshift(sorterLog);
- save();persistSorterState(sorterLog);showToast(completing?'당일 소터작업이 완료 처리되었습니다.':'소터작업 완료 처리가 취소되었습니다.');
+ try{
+  await persistSorterState(next,state.workflow,sorterLog);
+  state.sorter=next;state.logs.unshift(sorterLog);save();
+  showToast(completing?'당일 소터작업이 완료 처리되었습니다.':'소터작업 완료 처리가 취소되었습니다.');
+ }catch(err){
+  console.error('소터 상태 서버 저장 실패:',err);
+  state.sorter=previous;
+  showToast('서버 저장에 실패했습니다. 소터 상태는 변경되지 않았습니다.');
+  try{await hydrateFromSupabase();}catch(_){ }
+ }finally{sorterCommitBusy=false;}
 }
 function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400);}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
