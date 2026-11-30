@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.47</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.48</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -899,6 +899,41 @@ initSupabaseRealtime();
   .workflow-item b{font-size:14px}
   .workflow-note{font-size:11px;padding-left:10px}
   .history-btn{height:64px;min-height:64px;font-size:17px}
+}
+</style>
+
+
+<script>
+/* v1.3.48: PC에서 상태 요약 카드를 도면 바로 아래로 이동. 모바일 원래 위치 유지 */
+(function(){
+  function placeStatusCards(){
+    const cards=document.querySelector('.kpis');
+    const floors=document.querySelector('.floors');
+    const layout=document.querySelector('.layout');
+    if(!cards||!floors||!layout)return;
+    if(window.matchMedia('(min-width:1101px)').matches){
+      if(cards.parentElement!==floors) floors.appendChild(cards);
+    }else{
+      if(cards.parentElement!==layout.parentElement) layout.parentElement.insertBefore(cards,layout);
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeStatusCards); else placeStatusCards();
+  window.addEventListener('resize',placeStatusCards,{passive:true});
+})();
+</script>
+<style>
+/* 상태 카드: PC에서 도면 아래 빈 공간에 4개 가로 배치 */
+@media (min-width:1101px){
+  .floors>.kpis{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin:12px 0 0;
+  }
+  .floors>.kpis .kpi{height:68px;min-height:68px;padding:9px 18px;border-radius:15px}
+  .floors>.kpis .kpi .ico{font-size:28px}
+  .floors>.kpis .kpi b{font-size:clamp(14px,.95vw,18px)}
+  .floors>.kpis .kpi strong{font-size:clamp(21px,1.35vw,27px)}
 }
 </style>
 
