@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.58</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.59</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -1093,7 +1093,7 @@ function closeEquipmentFullscreen(){
 
 
 <style>
-/* v1.3.58: 알림음, 작업 내용 포함 음성 안내 및 테스트 */
+/* v1.3.59: 음성 문구 간결화 및 숫자 읽기 개선 */
 .voice-settings-btn{display:none}
 @media (min-width:1101px){
  .voice-settings-btn{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;width:42px;height:42px;border:1px solid #a9c7ef;border-radius:12px;background:#fff;color:#12345d;font-size:22px;cursor:pointer;box-shadow:0 2px 6px #173d7018}
@@ -1142,11 +1142,27 @@ function closeEquipmentFullscreen(){
   }catch(e){}
  }
  function speak(text){const v=read();if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.volume=Math.max(0,Math.min(1,(Number(v.volume??70))/100));u.rate=1;u.pitch=1;window.speechSynthesis.speak(u);}catch(e){}}
+ function numberToSinoKorean(value){
+  const digits=['영','일','이','삼','사','오','육','칠','팔','구'];
+  const small=['','십','백','천'];
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<0||!Number.isInteger(n))return String(value);
+  if(n===0)return '영';
+  if(n>=100000000)return String(value).split('').map(ch=>digits[Number(ch)]??ch).join('');
+  const units=['','만','억'];let num=n,result='',groupIndex=0;
+  while(num>0){const group=num%10000;if(group){let part='';for(let i=0;i<4;i++){const d=Math.floor(group/Math.pow(10,3-i))%10;if(d)part+=(d===1&&i>0?'':digits[d])+small[3-i];}result=part+units[groupIndex]+result;}num=Math.floor(num/10000);groupIndex++;}
+  return result;
+ }
+ function normalizeSpokenNumbers(text){
+  return String(text||'')
+   .replace(/(\d+)\s*(?:번\s*)?슈트/g,(_,n)=>numberToSinoKorean(n)+'번 슈트')
+   .replace(/\d+/g,n=>numberToSinoKorean(n));
+ }
  function announcementText(floor,equipmentName,status,detail){
   let spokenName=String(equipmentName||'').replace(/^P\/S\s*/,'피스소터 ');
   const prefix=(floor?floor+' ':'')+spokenName;
-  const reason=String(detail||'').trim();
-  return reason?`${prefix}, ${reason} 에러 발생으로 ${status} 상태로 변경되었습니다.`:`${prefix}, ${status} 상태로 변경되었습니다.`;
+  const reason=normalizeSpokenNumbers(String(detail||'').trim());
+  return reason?`${prefix}, ${reason} 에러 발생으로 ${status}되었습니다.`:`${prefix}, ${status}되었습니다.`;
  }
  function announce(floor,equipmentName,status,detail){if(!desktop())return;const v=read();if(!v.enabled)return;playDingDong();setTimeout(()=>speak(announcementText(floor,equipmentName,status,detail)),520);}
  window.testVoiceAnnouncement=function(){if(!desktop())return;const v=read();if(!v.enabled){alert('먼저 음성 안내를 켜 주세요.');return;}playDingDong();setTimeout(()=>speak('음성 안내 테스트입니다. 설비 상태 변경 안내가 정상적으로 재생됩니다.'),520);};
