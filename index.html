@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.57</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.58</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -1093,7 +1093,7 @@ function closeEquipmentFullscreen(){
 
 
 <style>
-/* v1.3.57: PC 전용 음성 안내 설정 */
+/* v1.3.58: 알림음, 작업 내용 포함 음성 안내 및 테스트 */
 .voice-settings-btn{display:none}
 @media (min-width:1101px){
  .voice-settings-btn{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;width:42px;height:42px;border:1px solid #a9c7ef;border-radius:12px;background:#fff;color:#12345d;font-size:22px;cursor:pointer;box-shadow:0 2px 6px #173d7018}
@@ -1120,7 +1120,7 @@ function closeEquipmentFullscreen(){
   <div class="voice-setting-row"><span>음성 안내 켜기</span><input class="voice-toggle" id="voiceEnabled" type="checkbox" onchange="saveVoiceSettings()"></div>
   <div class="voice-setting-row"><label for="voiceVolume">음량 조절</label><output class="voice-volume-value" id="voiceVolumeValue">70%</output></div>
   <input class="voice-volume" id="voiceVolume" type="range" min="0" max="100" value="70" oninput="updateVoiceVolume(this.value)" onchange="saveVoiceSettings()">
-  <div class="voice-settings-actions"><button type="button" onclick="closeVoiceSettings()">닫기</button></div>
+  <div class="voice-settings-actions"><button type="button" onclick="testVoiceAnnouncement()">🔊 음성 테스트</button><button type="button" onclick="closeVoiceSettings()">닫기</button></div>
  </section>
 </div>
 <script>
@@ -1133,11 +1133,27 @@ function closeEquipmentFullscreen(){
  window.closeVoiceSettings=function(){document.getElementById('voiceSettingsBackdrop').classList.remove('show');};
  window.saveVoiceSettings=function(){const v=read();v.enabled=document.getElementById('voiceEnabled').checked;v.volume=Number(document.getElementById('voiceVolume').value);write(v);};
  window.updateVoiceVolume=function(value){document.getElementById('voiceVolumeValue').textContent=value+'%';};
- function announce(equipmentName,status){if(!desktop())return;const v=read();if(!v.enabled||!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(equipmentName+' 설비 상태가 '+status+'(으)로 변경되었습니다.');u.lang='ko-KR';u.volume=Math.max(0,Math.min(1,(Number(v.volume??70))/100));u.rate=1;u.pitch=1;window.speechSynthesis.speak(u);}catch(e){}}
+ function playDingDong(){
+  try{
+   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+   const ctx=new Ctx();const start=ctx.currentTime+0.02;
+   [[880,0],[660,0.22]].forEach(([freq,delay])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,start+delay);gain.gain.exponentialRampToValueAtTime(0.18,start+delay+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,start+delay+0.2);osc.connect(gain);gain.connect(ctx.destination);osc.start(start+delay);osc.stop(start+delay+0.22);});
+   setTimeout(()=>ctx.close().catch(()=>{}),900);
+  }catch(e){}
+ }
+ function speak(text){const v=read();if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.volume=Math.max(0,Math.min(1,(Number(v.volume??70))/100));u.rate=1;u.pitch=1;window.speechSynthesis.speak(u);}catch(e){}}
+ function announcementText(floor,equipmentName,status,detail){
+  let spokenName=String(equipmentName||'').replace(/^P\/S\s*/,'피스소터 ');
+  const prefix=(floor?floor+' ':'')+spokenName;
+  const reason=String(detail||'').trim();
+  return reason?`${prefix}, ${reason} 에러 발생으로 ${status} 상태로 변경되었습니다.`:`${prefix}, ${status} 상태로 변경되었습니다.`;
+ }
+ function announce(floor,equipmentName,status,detail){if(!desktop())return;const v=read();if(!v.enabled)return;playDingDong();setTimeout(()=>speak(announcementText(floor,equipmentName,status,detail)),520);}
+ window.testVoiceAnnouncement=function(){if(!desktop())return;const v=read();if(!v.enabled){alert('먼저 음성 안내를 켜 주세요.');return;}playDingDong();setTimeout(()=>speak('음성 안내 테스트입니다. 설비 상태 변경 안내가 정상적으로 재생됩니다.'),520);};
  // 상태 저장이 정상 완료되어 실제 상태가 바뀐 경우에만 안내합니다.
  const originalSave=window.saveStatus;
  if(typeof originalSave==='function'){
-  window.saveStatus=function(){const target=typeof selectedEquip!=='undefined'?selectedEquip:null;const before=target?getStatus(target):null;const next=document.getElementById('newStatus')?.value;const name=target?.name||'';originalSave.apply(this,arguments);const after=target?getStatus(target):before;if(name&&next&&before!==after)announce(name,next==='정상'?'정상 가동':next==='점검'?'점검·정비':next==='중지'?'가동 중지':'예방 정비');};
+  window.saveStatus=function(){const target=typeof selectedEquip!=='undefined'?selectedEquip:null;const before=target?getStatus(target):null;const next=document.getElementById('newStatus')?.value;const name=target?.name||'';const floor=target?.floor||'';const detail=document.getElementById('workText')?.value?.trim()||'';originalSave.apply(this,arguments);const after=target?getStatus(target):before;if(name&&next&&before!==after)announce(floor,name,next==='정상'?'정상 가동':next==='점검'?'점검·정비':next==='중지'?'가동 중지':next==='예방'?'예방 정비':'상태 변경',detail);};
  }
 })();
 </script>
