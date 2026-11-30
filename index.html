@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.46</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.47</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -866,6 +866,39 @@ initSupabaseRealtime();
     animation:none !important;
     opacity:1 !important;
   }
+}
+</style>
+
+
+<style>
+/* v1.3.47: PC 전용 대형 설비 운영 화면 + 하단 가로형 소터 작업 현황. 모바일 레이아웃은 유지 */
+@media (min-width:1101px){
+  main{max-width:2600px;padding:12px 16px 18px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+  .kpi{height:68px;min-height:68px;padding:9px 20px}
+  .layout{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+  .floors{order:1;width:100%;min-width:0;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:0;align-items:start}
+  .floors .section-title{grid-column:1 / -1;font-size:clamp(22px,1.5vw,30px);margin:0 0 10px 5px}
+  .floor{width:100%;height:auto;aspect-ratio:2 / 1;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;position:relative}
+  .floor:last-child{margin-bottom:0}
+  .floor img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;flex:1 1 auto}
+  .floor-tag{top:10px;left:10px;padding:7px 15px;font-size:clamp(17px,1.2vw,23px)}
+  .floor-hint{font-size:clamp(10px,.72vw,13px);padding:5px 8px;top:9px;right:9px}
+  .side.sorter-panel{order:2;width:100%;min-height:132px;padding:14px 18px;display:grid;grid-template-columns:190px minmax(0,2.1fr) minmax(220px,1.2fr) 190px;align-items:center;gap:16px}
+  .side.sorter-panel h3{font-size:clamp(20px,1.4vw,27px);line-height:1.2;margin:0;white-space:nowrap}
+  .workflow-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+  .workflow-item{min-width:0;min-height:72px;padding:12px 14px;gap:10px;justify-content:flex-start}
+  .workflow-item b{font-size:clamp(14px,.95vw,19px)}
+  .workflow-light{width:16px;height:16px;flex:0 0 16px}
+  .workflow-note{border-top:0;border-left:1px solid #d6e3f8;padding:0 0 0 16px;margin:0;font-size:clamp(11px,.78vw,14px);line-height:1.5}
+  .history-btn{width:100%;height:72px;min-height:72px;margin:0;font-size:clamp(17px,1.2vw,22px)}
+}
+@media (min-width:1101px) and (max-width:1450px){
+  .side.sorter-panel{grid-template-columns:155px minmax(0,1.8fr) minmax(175px,1fr) 150px;gap:10px;padding:12px}
+  .workflow-item{padding:10px;gap:8px;min-height:64px}
+  .workflow-item b{font-size:14px}
+  .workflow-note{font-size:11px;padding-left:10px}
+  .history-btn{height:64px;min-height:64px;font-size:17px}
 }
 </style>
 
