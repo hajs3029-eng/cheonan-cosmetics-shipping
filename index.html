@@ -334,7 +334,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(max-width:650px){.ps-work-panel{grid-template-columns:1fr;gap:12px;padding:12px}.ps-chute-area{border-right:0;border-bottom:1px solid #d6e2f3;padding:0 0 12px}.ps-chute-area input{max-width:150px}.ps-reason-options{gap:12px 14px}.ps-reason-options label{font-size:13px}}
 </style>
 <script>
-/* v1.3.70: 점검·정비 안내방송 문구를 점검 정비 중입니다로 변경 /  설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
+/* v1.3.71: 미니PC 음성 안내 음성목록 로딩 대기 및 한국어 음성 우선 선택 /  설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
 (function(){
  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
  if(standalone) document.documentElement.classList.add('is-standalone');
@@ -344,7 +344,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.70</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.71</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -1215,7 +1215,41 @@ function closeEquipmentFullscreen(){
    setTimeout(()=>ctx.close().catch(()=>{}),900);
   }catch(e){}
  }
- function speak(text){const v=read();if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.volume=Math.max(0,Math.min(1,(Number(v.volume??70))/100));u.rate=1;u.pitch=1;window.speechSynthesis.speak(u);}catch(e){}}
+ function speak(text){
+  const v=read(),synth=window.speechSynthesis;
+  if(!synth||!window.SpeechSynthesisUtterance)return;
+  try{
+   synth.cancel();
+   let completed=false;
+   const play=()=>{
+    if(completed)return;
+    completed=true;
+    try{
+     const voices=synth.getVoices?synth.getVoices():[];
+     const koreanVoice=voices.find(voice=>/^ko([-_]|$)/i.test(voice.lang)||/korean|한국어|한국/i.test(voice.name));
+     const fallbackVoice=voices.find(voice=>voice.default)||voices[0];
+     const u=new SpeechSynthesisUtterance(String(text||''));
+     u.lang='ko-KR';
+     if(koreanVoice)u.voice=koreanVoice;
+     else if(fallbackVoice)u.voice=fallbackVoice;
+     u.volume=Math.max(0,Math.min(1,(Number(v.volume??70))/100));
+     u.rate=1;u.pitch=1;
+     u.onerror=event=>console.warn('음성 안내 재생 오류:',event.error||event);
+     synth.speak(u);
+    }catch(error){console.warn('음성 안내 실행 실패:',error);}
+   };
+   const voices=synth.getVoices?synth.getVoices():[];
+   if(voices.length){play();}
+   else{
+    const onVoicesChanged=()=>{synth.removeEventListener?.('voiceschanged',onVoicesChanged);play();};
+    synth.addEventListener?.('voiceschanged',onVoicesChanged);
+    setTimeout(()=>{
+     synth.removeEventListener?.('voiceschanged',onVoicesChanged);
+     play();
+    },1500);
+   }
+  }catch(error){console.warn('음성 안내 초기화 실패:',error);}
+ }
  function numberToSinoKorean(value){
   const digits=['영','일','이','삼','사','오','육','칠','팔','구'];
   const small=['','십','백','천'];
