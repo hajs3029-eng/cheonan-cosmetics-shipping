@@ -334,7 +334,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(max-width:650px){.ps-work-panel{grid-template-columns:1fr;gap:12px;padding:12px}.ps-chute-area{border-right:0;border-bottom:1px solid #d6e2f3;padding:0 0 12px}.ps-chute-area input{max-width:150px}.ps-reason-options{gap:12px 14px}.ps-reason-options label{font-size:13px}}
 </style>
 <script>
-/* v1.3.77: 소터 작업 현황 시작/완료/취소 전용 음성 안내 추가, 오전 작업 자동 시작은 무음 유지 */
+/* v1.3.78: 소터 작업 현황 시작/완료/취소 전용 음성 안내 추가, 오전 작업 자동 시작은 무음 유지 */
 /* v1.3.72: 메인 작업/출하 작업 진행 상태를 Supabase에 저장하고 모든 PC에 동기화 /  설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
 (function(){
  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
@@ -345,7 +345,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.77</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.78</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -1246,7 +1246,7 @@ function closeEquipmentFullscreen(){
 <script>
 (function(){
  const KEY='shippingMonitorVoiceSettings_v1';
- const desktop=()=>window.matchMedia('(min-width:1101px)').matches;
+ const desktop=()=>!(/Android|iPhone|iPod|Mobile|IEMobile|Windows Phone/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
  function read(){try{return JSON.parse(localStorage.getItem(KEY))||{enabled:false,volume:70}}catch(e){return {enabled:false,volume:70}}}
  function write(v){localStorage.setItem(KEY,JSON.stringify(v));}
  window.openVoiceSettings=function(){if(!desktop())return;const v=read();document.getElementById('voiceEnabled').checked=!!v.enabled;document.getElementById('voiceVolume').value=v.volume??70;document.getElementById('voiceVolumeValue').textContent=(v.volume??70)+'%';document.getElementById('voiceSettingsBackdrop').classList.add('show');};
