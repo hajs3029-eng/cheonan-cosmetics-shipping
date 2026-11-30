@@ -298,7 +298,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(prefers-reduced-motion:reduce){.workflow-item.state-active .workflow-light{animation:none;opacity:1}}
 /* v1.3.36: 모바일 소터 작업 상태 표시 및 터치 입력 보완. PC 작업 로직/레이아웃은 변경하지 않음 */
 @media(max-width:650px){
- .workflow-item.state-active .workflow-light{animation:workflowBlink 1.05s ease-in-out infinite !important;opacity:1}
+ .workflow-item.state-active .workflow-light{animation:workflowBlink 2s ease-in-out infinite !important}
  .workflow-item:not(:disabled){pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .workflow-item:disabled{pointer-events:none}
 }
@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.44</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.46</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -854,11 +854,11 @@ initSupabaseRealtime();
 </script>
 
 <style>
-/* v1.3.44: PC 진행 표시등의 opacity 고정값 제거 - 점멸 애니메이션 정상 적용 */
+/* v1.3.46: PC와 모바일 오전/메인 작업 진행 표시등 점멸 주기를 2초로 통일 */
 @media (min-width:651px){
   #morningWorkflow.state-active .workflow-light,
   #mainWorkflow.state-active .workflow-light{
-    animation:workflowBlink 1.05s ease-in-out infinite !important;
+    animation:workflowBlink 2s ease-in-out infinite !important;
     will-change:opacity;
   }
   #morningWorkflow.state-done .workflow-light,
