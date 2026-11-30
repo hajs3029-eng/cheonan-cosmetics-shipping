@@ -344,7 +344,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.77</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.78</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -995,13 +995,16 @@ initSupabaseRealtime();
   const button=[...document.querySelectorAll('#adminContent button')].find(b=>b.textContent.includes('선택 이력 삭제'));
   if(button){button.disabled=true;button.textContent='삭제 중...';}
   try{
-   const {data:deletedRows,error}=await supabaseClient.from('shipping_equipment_logs').delete().in('id',ids).select('id');
+   const deletePassword=window.prompt('서버 이력 삭제를 위해 관리자 비밀번호를 입력해 주세요.');
+   if(deletePassword===null)return;
+   if(!deletePassword){alert('관리자 비밀번호를 입력해 주세요.');return;}
+   const {data:deletedCount,error}=await supabaseClient.rpc('delete_shipping_equipment_logs',{p_password:deletePassword,p_ids:ids});
    if(error)throw error;
-   const deletedCount=(deletedRows||[]).length;
-   if(deletedCount!==ids.length){
+   const actualDeletedCount=Number(deletedCount)||0;
+   if(actualDeletedCount!==ids.length){
     await hydrateFromSupabase();
     renderAdminHistory();
-    alert(`서버에서 ${deletedCount}건만 삭제되었습니다. ${ids.length-deletedCount}건은 삭제되지 않았습니다. Supabase의 shipping_equipment_logs 삭제 권한(RLS)을 확인해 주세요.`);
+    alert(`서버에서 ${actualDeletedCount}건만 삭제되었습니다. ${ids.length-actualDeletedCount}건은 삭제되지 않았습니다. 선택 항목과 서버 이력을 확인해 주세요.`);
     return;
    }
    const idSet=new Set(ids);
@@ -1010,7 +1013,7 @@ initSupabaseRealtime();
    filteredLogs=(filteredLogs||[]).filter(x=>!idSet.has(String(x.id)));
    renderAdminHistory();
    if($('historyView')?.classList.contains('active'))searchHistory();
-   showToast(`${deletedCount}건의 이력이 서버에서 삭제되었습니다.`);
+   showToast(`${actualDeletedCount}건의 이력이 서버에서 삭제되었습니다.`);
   }catch(err){
    console.error('이력 서버 삭제 실패:',err);
    alert('서버에서 이력을 삭제하지 못했습니다.\n오류: '+(err.message||'알 수 없는 오류')+'\nSupabase의 삭제 권한(RLS) 설정을 확인해 주세요.');
