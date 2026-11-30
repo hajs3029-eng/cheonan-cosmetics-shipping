@@ -325,7 +325,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .section-title{width:100%}
 }
 
-/* v1.3.61: P/S 1·2호기 전용 슈트/사유 입력 UI (PC·모바일 공통) */
+/* v1.3.62: P/S 1·2호기 전용 슈트/사유 입력 UI (PC·모바일 공통) */
 .ps-work-panel{display:grid;grid-template-columns:minmax(110px,0.75fr) minmax(0,2fr);gap:18px;border:1px solid #b8d0f5;border-radius:12px;padding:14px;background:#fbfdff}
 .ps-chute-area{border-right:1px solid #d6e2f3;padding-right:16px}.ps-chute-area>label,.ps-reason-title{display:block;font-size:14px;font-weight:900;margin:0 0 9px}
 .ps-chute-area input,.ps-other-detail input{width:100%;height:44px;border:1px solid #b8cce9;border-radius:9px;padding:0 12px;background:#fff;color:#172b4d;font:inherit;font-size:17px}
@@ -430,7 +430,7 @@ const key='cheonan_shipping_monitor_v1';
 let state=JSON.parse(localStorage.getItem(key)||'{}');
 state.statuses=state.statuses||{};state.logs=state.logs||[];state.sorter=state.sorter||{done:false,day:''};state.workflow=state.workflow||{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
 let selectedEquip=null,calStart=null,calEnd=null,calViewA=new Date(now().getFullYear(),now().getMonth(),1),calViewB=new Date(now().getFullYear(),now().getMonth(),1);let filteredLogs=[];
-let supabaseClient=null, realtimeChannel=null, remoteHydrating=false;
+let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false;
 function save(){localStorage.setItem(key,JSON.stringify(state));}
 function supabaseConfigured(){return !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);}
 function makeEventId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():('evt-'+Date.now()+'-'+Math.random().toString(16).slice(2));}
@@ -501,11 +501,18 @@ async function hydrateFromSupabase(){
    statusRes.data.forEach(r=>{state.statuses[r.equipment_id]=r.status;});
   }
   if((logRes.data||[]).length){
-   state.logs=logRes.data.map(r=>({
+   const knownEventIds=new Set((state.logs||[]).map(x=>x.eventId).filter(Boolean));
+   const incomingLogs=logRes.data.map(r=>({
     id:r.id,eventId:r.event_id,time:r.occurred_at,floor:r.floor,equipment:r.equipment,
     equipmentId:r.equipment_id,prev:r.previous_status,status:r.current_status,
     type:r.event_type,detail:r.detail,operator:r.operator
    }));
+   // 최초 접속 시 과거 이력을 읽는 것은 알리지 않고, 접속 이후 새로 들어온 원격 변경만 안내
+   if(remoteRealtimeReady && typeof window.announceRemoteStatus==='function'){
+    incomingLogs.filter(x=>x.eventId && !knownEventIds.has(x.eventId) && x.type!=='sorter')
+      .reverse().forEach(x=>window.announceRemoteStatus(x));
+   }
+   state.logs=incomingLogs;
   }
   if(sorterRes.data){try{const parsed=JSON.parse(sorterRes.data.work_status||'{}');state.sorter={done:!!parsed.done,day:parsed.day||''};}catch(_){state.sorter={done:false,day:''};}}
   save();
@@ -528,8 +535,13 @@ async function initSupabaseRealtime(){
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_logs'},()=>hydrateFromSupabase())
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_sorter_status'},()=>hydrateFromSupabase())
   .subscribe((status)=>{
-   if(status==='SUBSCRIBED')setConnectionLabel('실시간 서버 연결',true);
-   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setConnectionLabel('실시간 연결 재시도 중');
+   if(status==='SUBSCRIBED'){
+    remoteRealtimeReady=true;
+    setConnectionLabel('실시간 서버 연결',true);
+   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+    remoteRealtimeReady=false;
+    setConnectionLabel('실시간 연결 재시도 중');
+   }
   });
 }
 
@@ -1177,6 +1189,12 @@ function closeEquipmentFullscreen(){
   return reason?`${prefix}, ${reason} 에러 발생으로 ${status}되었습니다.`:`${prefix}, ${status}되었습니다.`;
  }
  function announce(floor,equipmentName,status,detail){if(!desktop())return;const v=read();if(!v.enabled)return;playDingDong();setTimeout(()=>speak(announcementText(floor,equipmentName,status,detail)),520);}
+ // 휴대폰 등 다른 기기에서 들어온 설비 상태 변경도 PC 음성 안내에 연결
+ window.announceRemoteStatus=function(log){
+  if(!log || !log.equipment || !log.status)return;
+  const statusLabel=log.status==='중지'?'가동 중지':log.status==='점검'?'점검·정비':log.status==='예방'?'예방 정비':log.status==='정상'?'정상 가동':log.status;
+  announce(log.floor,log.equipment,statusLabel,log.detail||'');
+ };
  window.testVoiceAnnouncement=function(){if(!desktop())return;const v=read();if(!v.enabled){alert('먼저 음성 안내를 켜 주세요.');return;}playDingDong();setTimeout(()=>speak('음성 안내 테스트입니다. 설비 상태 변경 안내가 정상적으로 재생됩니다.'),520);};
  // 상태 저장이 정상 완료되어 실제 상태가 바뀐 경우에만 안내합니다.
  const originalSave=window.saveStatus;
