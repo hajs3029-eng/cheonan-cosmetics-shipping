@@ -334,7 +334,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(max-width:650px){.ps-work-panel{grid-template-columns:1fr;gap:12px;padding:12px}.ps-chute-area{border-right:0;border-bottom:1px solid #d6e2f3;padding:0 0 12px}.ps-chute-area input{max-width:150px}.ps-reason-options{gap:12px 14px}.ps-reason-options label{font-size:13px}}
 </style>
 <script>
-/* v1.3.71: 미니PC 음성 안내 음성목록 로딩 대기 및 한국어 음성 우선 선택 /  설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
+/* v1.3.72: 메인 작업/출하 작업 진행 상태를 Supabase에 저장하고 모든 PC에 동기화 /  설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
 (function(){
  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
  if(standalone) document.documentElement.classList.add('is-standalone');
@@ -344,7 +344,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.71</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.73</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -468,7 +468,7 @@ async function persistSorterState(log){
  if(!supabaseClient||remoteHydrating)return;
  try{
   const {error}=await supabaseClient.from('shipping_sorter_status').upsert({
-   id:1,work_status:JSON.stringify({done:!!state.sorter.done,day:state.sorter.day}),
+   id:1,work_status:JSON.stringify({done:!!state.sorter.done,day:state.sorter.day,workflow:state.workflow}),
    updated_at:new Date().toISOString()
   },{onConflict:'id'});
   if(error)throw error;
@@ -516,13 +516,30 @@ async function hydrateFromSupabase(){
    });
    // 최초 접속 시 과거 이력을 읽는 것은 알리지 않고, 접속 이후 새로 들어온 원격 변경만 안내
    if(remoteRealtimeReady && typeof window.announceRemoteStatus==='function'){
-    incomingLogs.filter(x=>x.eventId && !knownEventIds.has(x.eventId) && x.type!=='sorter')
-      .reverse().forEach(x=>window.announceRemoteStatus(x));
+    incomingLogs.filter(x=>
+      x.eventId &&
+      !knownEventIds.has(x.eventId) &&
+      x.equipmentId!=='WORKFLOW' &&
+      !/^소터작업/.test(String(x.type||'')) &&
+      !/^(오전 작업|메인 작업|당일 출하작업)/.test(String(x.type||''))
+    ).reverse().forEach(x=>window.announceRemoteStatus(x));
    }
    state.logs=incomingLogs;
   }
-  if(sorterRes.data){try{const parsed=JSON.parse(sorterRes.data.work_status||'{}');state.sorter={done:!!parsed.done,day:parsed.day||''};}catch(_){state.sorter={done:false,day:''};}}
+  if(sorterRes.data){try{
+   const parsed=JSON.parse(sorterRes.data.work_status||'{}');
+   state.sorter={done:!!parsed.done,day:parsed.day||''};
+   if(parsed.workflow&&typeof parsed.workflow==='object'){
+    state.workflow={
+     day:parsed.workflow.day||'',
+     morningStarted:!!parsed.workflow.morningStarted,
+     mainStarted:!!parsed.workflow.mainStarted,
+     shipmentDone:!!parsed.workflow.shipmentDone
+    };
+   }
+  }catch(_){state.sorter={done:false,day:''};}}
   save();
+  refreshWorkflow();
   updateKpis();renderEquipmentMarkers();
   if(document.getElementById('historyView').classList.contains('active'))searchHistory();
   setConnectionLabel('실시간 서버 연결',true);
@@ -636,8 +653,8 @@ function updateKpis(){let c={정상:0,점검:0,중지:0,예방:0};equipment.forE
 function isWeekday(d){return d.getDay()>=1&&d.getDay()<=5;}
 function ensureWorkflowDay(){
  const d=now(),today=dateKey(d);
- if(state.workflow.day!==today){state.workflow={day:today,morningStarted:false,mainStarted:false,shipmentDone:false};save();}
- if(isWeekday(d)&&d.getHours()>=9&&!state.workflow.morningStarted){state.workflow.morningStarted=true;save();addWorkflowLog('오전 작업 자동 시작','평일 오전 09:00 자동 시작','대기','오전 작업 진행 중');}
+ if(state.workflow.day!==today){state.workflow={day:today,morningStarted:false,mainStarted:false,shipmentDone:false};save();persistWorkflowState();}
+ if(isWeekday(d)&&d.getHours()>=9&&!state.workflow.morningStarted){state.workflow.morningStarted=true;save();persistWorkflowState();addWorkflowLog('오전 작업 자동 시작','평일 오전 09:00 자동 시작','대기','오전 작업 진행 중');}
 }
 function refreshWorkflow(){
  ensureWorkflowDay();
@@ -656,7 +673,21 @@ function refreshWorkflow(){
 }
 function addWorkflowLog(type,detail,prev,status){
  const log={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev,status,type,detail,operator:''};
- state.logs.unshift(log);save();persistWorkflowLog(log);
+ state.logs.unshift(log);save();persistWorkflowState();persistWorkflowLog(log);
+}
+async function persistWorkflowState(){
+ if(!supabaseClient||remoteHydrating)return;
+ try{
+  const {error}=await supabaseClient.from('shipping_sorter_status').upsert({
+   id:1,
+   work_status:JSON.stringify({done:!!state.sorter.done,day:state.sorter.day,workflow:state.workflow}),
+   updated_at:new Date().toISOString()
+  },{onConflict:'id'});
+  if(error)throw error;
+ }catch(err){
+  console.error('출하 작업 진행 상태 서버 저장 실패:',err);
+  showToast('작업 진행 상태를 서버에 저장하지 못했습니다.');
+ }
 }
 async function persistWorkflowLog(log){
  if(!supabaseClient||remoteHydrating)return;
@@ -670,14 +701,14 @@ function startMainWork(){
   if(!confirm('메인 작업 시작을 취소하시겠습니까?'))return;
   state.workflow.mainStarted=false;
   state.workflow.shipmentDone=false;
-  save();
+  save();persistWorkflowState();
   addWorkflowLog('메인 작업 시작 취소','메인 작업 시작 취소 처리','메인 작업 진행 중','오전 작업');
   refreshWorkflow();
   showToast('메인 작업 시작이 취소되었습니다.');
   return;
  }
  if(!confirm('메인 작업을 진행하시겠습니까?'))return;
- state.workflow.mainStarted=true;save();addWorkflowLog('메인 작업 시작','메인 작업 진행 시작','오전 작업','메인 작업 진행 중');refreshWorkflow();showToast('메인 작업이 시작되었습니다.');
+ state.workflow.mainStarted=true;save();persistWorkflowState();addWorkflowLog('메인 작업 시작','메인 작업 진행 시작','오전 작업','메인 작업 진행 중');refreshWorkflow();showToast('메인 작업이 시작되었습니다.');
 }
 function completeShipment(){
  ensureWorkflowDay();
@@ -685,14 +716,14 @@ function completeShipment(){
  if(state.workflow.shipmentDone){
   if(!confirm('당일 출하작업 완료 처리를 취소하시겠습니까?'))return;
   state.workflow.shipmentDone=false;
-  save();
+  save();persistWorkflowState();
   addWorkflowLog('당일 출하작업 완료 취소','당일 출하작업 완료 처리 취소','당일 출하작업 완료','메인 작업 진행 중');
   refreshWorkflow();
   showToast('당일 출하작업 완료 처리가 취소되었습니다.');
   return;
  }
  if(!confirm('당일 출하작업을 완료하였습니까?'))return;
- state.workflow.shipmentDone=true;save();addWorkflowLog('당일 출하작업 완료','당일 출하작업 완료 처리','메인 작업 진행 중','당일 출하작업 완료');refreshWorkflow();showToast('당일 출하작업이 완료되었습니다.');
+ state.workflow.shipmentDone=true;save();persistWorkflowState();addWorkflowLog('당일 출하작업 완료','당일 출하작업 완료 처리','메인 작업 진행 중','당일 출하작업 완료');refreshWorkflow();showToast('당일 출하작업이 완료되었습니다.');
 }
 function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${displayEquipmentCode(e)?displayEquipmentCode(e)+' · ':''}${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
 function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':'가동 중지'}
@@ -1277,6 +1308,9 @@ function closeEquipmentFullscreen(){
  // 휴대폰 등 다른 기기에서 들어온 설비 상태 변경도 PC 음성 안내에 연결
  window.announceRemoteStatus=function(log){
   if(!log || !log.equipment || !log.status)return;
+  // 소터 작업 현황 및 출하 작업 진행 이력은 설비 운영 현황 음성 안내와 분리합니다.
+  if(log.equipmentId==='WORKFLOW' || /^소터작업/.test(String(log.type||'')) ||
+     /^(오전 작업|메인 작업|당일 출하작업)/.test(String(log.type||'')))return;
   const statusLabel=log.status==='중지'?'가동 중지':log.status==='점검'?'점검 정비 중입니다':log.status==='예방'?'예방 정비':log.status==='정상'?'정상 가동':log.status;
   announce(log.floor,log.equipment,statusLabel,log.detail||'');
  };
