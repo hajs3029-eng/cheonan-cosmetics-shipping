@@ -325,7 +325,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .section-title{width:100%}
 }
 
-/* v1.3.60: P/S 1·2호기 전용 슈트/사유 입력 UI (PC·모바일 공통) */
+/* v1.3.61: P/S 1·2호기 전용 슈트/사유 입력 UI (PC·모바일 공통) */
 .ps-work-panel{display:grid;grid-template-columns:minmax(110px,0.75fr) minmax(0,2fr);gap:18px;border:1px solid #b8d0f5;border-radius:12px;padding:14px;background:#fbfdff}
 .ps-chute-area{border-right:1px solid #d6e2f3;padding-right:16px}.ps-chute-area>label,.ps-reason-title{display:block;font-size:14px;font-weight:900;margin:0 0 9px}
 .ps-chute-area input,.ps-other-detail input{width:100%;height:44px;border:1px solid #b8cce9;border-radius:9px;padding:0 12px;background:#fff;color:#172b4d;font:inherit;font-size:17px}
@@ -523,6 +523,7 @@ async function initSupabaseRealtime(){
  supabaseClient=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
  await hydrateFromSupabase();
  realtimeChannel=supabaseClient.channel('shipping-monitor-live')
+  // 실제 생성한 shipping_ 테이블을 구독해야 다른 기기의 변경을 수신할 수 있음
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_statuses'},()=>hydrateFromSupabase())
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_logs'},()=>hydrateFromSupabase())
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_sorter_status'},()=>hydrateFromSupabase())
