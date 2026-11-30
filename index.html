@@ -430,7 +430,7 @@ const key='cheonan_shipping_monitor_v1';
 let state=JSON.parse(localStorage.getItem(key)||'{}');
 state.statuses=state.statuses||{};state.logs=state.logs||[];state.sorter=state.sorter||{done:false,day:''};state.workflow=state.workflow||{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
 let selectedEquip=null,calStart=null,calEnd=null,calViewA=new Date(now().getFullYear(),now().getMonth(),1),calViewB=new Date(now().getFullYear(),now().getMonth(),1);let filteredLogs=[];
-let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false;
+let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false, remotePollTimer=null;
 function save(){localStorage.setItem(key,JSON.stringify(state));}
 function supabaseConfigured(){return !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);}
 function makeEventId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():('evt-'+Date.now()+'-'+Math.random().toString(16).slice(2));}
@@ -485,7 +485,7 @@ async function persistSorterState(log){
  }catch(err){console.error('Supabase 소터 상태 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
 }
 async function hydrateFromSupabase(){
- if(!supabaseClient)return;
+ if(!supabaseClient||remoteHydrating)return;
  try{
   remoteHydrating=true;
   const [statusRes,logRes,sorterRes]=await Promise.all([
@@ -498,7 +498,7 @@ async function hydrateFromSupabase(){
   if(sorterRes.error)throw sorterRes.error;
   if((statusRes.data||[]).length){
    state.statuses={};
-   statusRes.data.forEach(r=>{state.statuses[r.equipment_id]=r.status;});
+   statusRes.data.forEach(r=>{const target=equipment.find(e=>e.id===r.equipment_id || e.code===r.equipment_id);if(target)state.statuses[target.id]=r.status;});
   }
   if((logRes.data||[]).length){
    const knownEventIds=new Set((state.logs||[]).map(x=>x.eventId).filter(Boolean));
@@ -543,6 +543,15 @@ async function initSupabaseRealtime(){
     setConnectionLabel('실시간 연결 재시도 중');
    }
   });
+ // Realtime 이벤트가 누락되거나 브라우저가 백그라운드에서 복귀한 경우를 대비해
+ // 3초마다 서버의 최신 상태를 다시 확인합니다.
+ if(remotePollTimer)clearInterval(remotePollTimer);
+ remotePollTimer=setInterval(()=>{
+  if(document.visibilityState==='visible' && !remoteHydrating) hydrateFromSupabase();
+ },3000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && !remoteHydrating) hydrateFromSupabase();
+ });
 }
 
 function now(){return new Date()}
@@ -687,7 +696,7 @@ function updateReasonLabel(){let s=document.getElementById('newStatus').value;do
 function togglePSOther(){const checked=Array.from(document.querySelectorAll('input[name="psReason"]')).some(x=>x.checked&&x.value==='기타');document.getElementById('psOtherDetailWrap').style.display=checked?'block':'none';if(!checked)document.getElementById('psOtherDetail').value='';updatePSWorkDetail();}
 function updatePSWorkDetail(){const n=document.getElementById('psChuteNumber').value.trim();const reasons=Array.from(document.querySelectorAll('input[name="psReason"]:checked')).map(x=>x.value).filter(x=>x!=='기타');const other=Array.from(document.querySelectorAll('input[name="psReason"]:checked')).some(x=>x.value==='기타')?document.getElementById('psOtherDetail').value.trim():'';const parts=[];if(n)parts.push(n+'번 슈트');if(reasons.length)parts.push(reasons.join(', '));if(other)parts.push(other);document.getElementById('workText').value=parts.join(' ');}
 function chooseStatus(value){const sel=document.getElementById('newStatus');if(!sel)return;if(!sel.querySelector('option[value="'+value+'"]'))sel.insertAdjacentHTML('beforeend','<option value="'+value+'">'+(value==='예방'?'예방 정비':value==='점검'?'점검 / 정비':value==='중지'?'가동 중지':'정상 가동')+'</option>');sel.value=value;updateReasonLabel();}
-function saveStatus(){if(selectedEquip&&['PS-01','PS-02'].includes(selectedEquip.id))updatePSWorkDetail();let next=document.getElementById('newStatus').value,prev=getStatus(selectedEquip),detail=document.getElementById('workText').value.trim();if(next===prev){alert('현재와 동일한 상태입니다.');return;}let type=next==='중지'?'가동 중지':next==='점검'?'점검 / 정비':next==='예방'?'예방 정비':'정상 복구';let log={id:Date.now(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.code||selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type,detail,operator:document.getElementById('operator').value.trim()};log.eventId=makeEventId();state.statuses[selectedEquip.id]=next;state.logs.unshift(log);save();persistEquipmentStatus(selectedEquip.id,next,log);closeModal('statusModal');updateKpis();renderEquipmentMarkers();showToast(selectedEquip.name+' 상태가 변경되었습니다.');}
+function saveStatus(){if(selectedEquip&&['PS-01','PS-02'].includes(selectedEquip.id))updatePSWorkDetail();let next=document.getElementById('newStatus').value,prev=getStatus(selectedEquip),detail=document.getElementById('workText').value.trim();if(next===prev){alert('현재와 동일한 상태입니다.');return;}let type=next==='중지'?'가동 중지':next==='점검'?'점검 / 정비':next==='예방'?'예방 정비':'정상 복구';let log={id:Date.now(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type,detail,operator:document.getElementById('operator').value.trim()};log.eventId=makeEventId();state.statuses[selectedEquip.id]=next;state.logs.unshift(log);save();persistEquipmentStatus(selectedEquip.id,next,log);closeModal('statusModal');updateKpis();renderEquipmentMarkers();showToast(selectedEquip.name+' 상태가 변경되었습니다.');}
 function toggleSorter(){
  resetSorterIfNeeded();
  const completing=!state.sorter.done;
@@ -857,7 +866,7 @@ initSupabaseRealtime();
  const oldRender=window.renderEquipmentMarkers;
  window.renderEquipmentMarkers=function(){oldRender();document.querySelectorAll('.status-marker').forEach(el=>{const title=el.getAttribute('title')||'';const eq=equipment.find(e=>title.startsWith(e.name+' ·'));if(eq&&state.statuses[eq.id]==='예방')el.classList.add('preventive')});};
  const oldSaveStatus=window.saveStatus;
- window.saveStatus=function(){const next=$('newStatus')?.value;if(next!=='예방'){oldSaveStatus();return;}const prev=getStatus(selectedEquip),detail=$('workText').value.trim();if(prev===next){alert('현재와 동일한 상태입니다.');return;}const log={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.code||selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type:'예방 정비',detail:detail,operator:$('operator').value.trim()};state.statuses[selectedEquip.id]=next;state.logs.unshift(log);save();persistEquipmentStatus(selectedEquip.id,next,log);closeModal('statusModal');updateKpis();renderEquipmentMarkers();showToast(selectedEquip.name+' 예방 정비 상태로 변경되었습니다.');};
+ window.saveStatus=function(){const next=$('newStatus')?.value;if(next!=='예방'){oldSaveStatus();return;}const prev=getStatus(selectedEquip),detail=$('workText').value.trim();if(prev===next){alert('현재와 동일한 상태입니다.');return;}const log={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type:'예방 정비',detail:detail,operator:$('operator').value.trim()};state.statuses[selectedEquip.id]=next;state.logs.unshift(log);save();persistEquipmentStatus(selectedEquip.id,next,log);closeModal('statusModal');updateKpis();renderEquipmentMarkers();showToast(selectedEquip.name+' 예방 정비 상태로 변경되었습니다.');};
  const oldUpdateReason=window.updateReasonLabel;window.updateReasonLabel=function(){oldUpdateReason();};
  // Buttons beside history navigation on home and history view.
  function addAdminButtons(){
