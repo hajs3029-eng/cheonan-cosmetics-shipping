@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.43</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.44</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -854,12 +854,11 @@ initSupabaseRealtime();
 </script>
 
 <style>
-/* v1.3.43: PC 오전 작업과 메인 작업의 진행 중 표시등을 모두 점멸. 모바일 규칙은 변경하지 않음 */
+/* v1.3.44: PC 진행 표시등의 opacity 고정값 제거 - 점멸 애니메이션 정상 적용 */
 @media (min-width:651px){
   #morningWorkflow.state-active .workflow-light,
   #mainWorkflow.state-active .workflow-light{
     animation:workflowBlink 1.05s ease-in-out infinite !important;
-    opacity:1 !important;
     will-change:opacity;
   }
   #morningWorkflow.state-done .workflow-light,
