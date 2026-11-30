@@ -325,7 +325,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .section-title{width:100%}
 }
 
-/* v1.3.62: P/S 1·2호기 전용 슈트/사유 입력 UI (PC·모바일 공통) */
+/* v1.3.63: P/S 1·2호기 전용 슈트/사유 입력 UI (PC·모바일 공통) */
 .ps-work-panel{display:grid;grid-template-columns:minmax(110px,0.75fr) minmax(0,2fr);gap:18px;border:1px solid #b8d0f5;border-radius:12px;padding:14px;background:#fbfdff}
 .ps-chute-area{border-right:1px solid #d6e2f3;padding-right:16px}.ps-chute-area>label,.ps-reason-title{display:block;font-size:14px;font-weight:900;margin:0 0 9px}
 .ps-chute-area input,.ps-other-detail input{width:100%;height:44px;border:1px solid #b8cce9;border-radius:9px;padding:0 12px;background:#fff;color:#172b4d;font:inherit;font-size:17px}
@@ -343,7 +343,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.62</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.63</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -459,10 +459,11 @@ async function persistEquipmentStatus(equipmentId,status,log){
   },{onConflict:'equipment_id'});
   if(statusError)throw statusError;
   const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
-   event_id:log.eventId||makeEventId(),occurred_at:log.time,floor:log.floor,
-   equipment:log.equipment,equipment_id:equipmentId,previous_status:log.prev||'',
-   current_status:log.status||'',event_type:log.type,detail:log.detail||'',
-   operator:log.operator||''
+   equipment_id:equipmentId,
+   equipment_name:log.floor+' '+log.equipment,
+   status:log.status||log.type||'',
+   work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
+   created_at:log.time||new Date().toISOString()
   });
   if(logError)throw logError;
  }catch(err){console.error('Supabase 설비 상태 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
@@ -476,10 +477,11 @@ async function persistSorterState(log){
   },{onConflict:'id'});
   if(error)throw error;
   const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
-   event_id:log.eventId||makeEventId(),occurred_at:log.time,floor:log.floor,
-   equipment:log.equipment,equipment_id:log.equipmentId,
-   previous_status:log.prev||'',current_status:log.status||'',
-   event_type:log.type,detail:log.detail||'',operator:log.operator||''
+   equipment_id:log.equipmentId||'',
+   equipment_name:log.floor+' '+log.equipment,
+   status:log.status||log.type||'',
+   work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
+   created_at:log.time||new Date().toISOString()
   });
   if(logError)throw logError;
  }catch(err){console.error('Supabase 소터 상태 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
@@ -490,7 +492,7 @@ async function hydrateFromSupabase(){
   remoteHydrating=true;
   const [statusRes,logRes,sorterRes]=await Promise.all([
    supabaseClient.from('shipping_equipment_statuses').select('equipment_id,status'),
-   supabaseClient.from('shipping_equipment_logs').select('*').order('occurred_at',{ascending:false}).limit(2000),
+   supabaseClient.from('shipping_equipment_logs').select('id,equipment_id,equipment_name,status,work_content,created_at').order('created_at',{ascending:false}).limit(2000),
    supabaseClient.from('shipping_sorter_status').select('work_status').eq('id',1).maybeSingle()
   ]);
   if(statusRes.error)throw statusRes.error;
@@ -502,11 +504,14 @@ async function hydrateFromSupabase(){
   }
   if((logRes.data||[]).length){
    const knownEventIds=new Set((state.logs||[]).map(x=>x.eventId).filter(Boolean));
-   const incomingLogs=logRes.data.map(r=>({
-    id:r.id,eventId:r.event_id,time:r.occurred_at,floor:r.floor,equipment:r.equipment,
-    equipmentId:r.equipment_id,prev:r.previous_status,status:r.current_status,
-    type:r.event_type,detail:r.detail,operator:r.operator
-   }));
+   const incomingLogs=logRes.data.map(r=>{
+    let meta={};try{meta=JSON.parse(r.work_content||'{}');}catch(_){}
+    return {id:r.id,eventId:meta.eventId||('remote-'+r.id),time:r.created_at,
+     floor:meta.floor||((r.equipment_name||'').startsWith('3층')?'3층':(r.equipment_name||'').startsWith('1층')?'1층':'전체'),
+     equipment:meta.equipment||(r.equipment_name||'').replace(/^(3층|1층)\\s*/, ''),
+     equipmentId:r.equipment_id,prev:meta.previous_status||'',status:r.status||'',
+     type:meta.event_type||r.status||'',detail:meta.detail||r.work_content||'',operator:meta.operator||''};
+   });
    // 최초 접속 시 과거 이력을 읽는 것은 알리지 않고, 접속 이후 새로 들어온 원격 변경만 안내
    if(remoteRealtimeReady && typeof window.announceRemoteStatus==='function'){
     incomingLogs.filter(x=>x.eventId && !knownEventIds.has(x.eventId) && x.type!=='sorter')
@@ -516,7 +521,7 @@ async function hydrateFromSupabase(){
   }
   if(sorterRes.data){try{const parsed=JSON.parse(sorterRes.data.work_status||'{}');state.sorter={done:!!parsed.done,day:parsed.day||''};}catch(_){state.sorter={done:false,day:''};}}
   save();
-  updateKpis();refreshSorter();renderEquipmentMarkers();
+  updateKpis();renderEquipmentMarkers();
   if(document.getElementById('historyView').classList.contains('active'))searchHistory();
   setConnectionLabel('실시간 서버 연결',true);
  }catch(err){
@@ -654,7 +659,7 @@ function addWorkflowLog(type,detail,prev,status){
 }
 async function persistWorkflowLog(log){
  if(!supabaseClient||remoteHydrating)return;
- try{const {error}=await supabaseClient.from('shipping_equipment_logs').insert({event_id:log.eventId,occurred_at:log.time,floor:log.floor,equipment:log.equipment,equipment_id:log.equipmentId,previous_status:log.prev||'',current_status:log.status||'',event_type:log.type,detail:log.detail||'',operator:''});if(error)throw error;}
+ try{const {error}=await supabaseClient.from('shipping_equipment_logs').insert({equipment_id:log.equipmentId||'WORKFLOW',equipment_name:log.floor+' '+log.equipment,status:log.status||log.type||'',work_content:JSON.stringify({eventId:log.eventId,floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:''}),created_at:log.time||new Date().toISOString()});if(error)throw error;}
  catch(err){console.error('출하 작업 이력 저장 실패:',err);setConnectionLabel('서버 저장 오류');}
 }
 function startMainWork(){
@@ -706,7 +711,7 @@ function toggleSorter(){
  state.sorter.day=state.sorter.day||dateKey(now());
  const sorterLog={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'1층',equipment:'B/S',equipmentId:'BS-01',prev:completing?'완료 전':'완료',status:completing?'완료':'완료 전',type:completing?'소터작업 완료':'소터작업 취소',detail:completing?'당일 소터작업 완료 처리':'당일 소터작업 완료 처리 취소',operator:''};
  state.logs.unshift(sorterLog);
- save();persistSorterState(sorterLog);refreshSorter();showToast(completing?'당일 소터작업이 완료 처리되었습니다.':'소터작업 완료 처리가 취소되었습니다.');
+ save();persistSorterState(sorterLog);showToast(completing?'당일 소터작업이 완료 처리되었습니다.':'소터작업 완료 처리가 취소되었습니다.');
 }
 function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400);}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
