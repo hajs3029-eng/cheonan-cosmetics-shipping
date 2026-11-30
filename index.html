@@ -335,7 +335,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.53</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.54</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -1017,4 +1017,76 @@ function closeEquipmentFullscreen(){
 }
 </script>
 
+
+<style>
+/* v1.3.54: 전체화면 도면 높이 배분 오류 수정 */
+@media (min-width:1101px){
+  .floors:fullscreen{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:42px minmax(0,1fr) minmax(0,1fr) !important;
+    align-items:stretch !important;
+    justify-items:stretch !important;
+    gap:10px !important;
+    width:100vw !important;
+    height:100vh !important;
+    height:100dvh !important;
+    padding:10px !important;
+    margin:0 !important;
+    box-sizing:border-box !important;
+    overflow:hidden !important;
+  }
+  .floors:fullscreen > .section-title{
+    grid-column:1 !important;
+    grid-row:1 !important;
+    min-height:0 !important;
+    height:42px !important;
+    margin:0 4px !important;
+  }
+  .floors:fullscreen > #floor3{
+    grid-column:1 !important;
+    grid-row:2 !important;
+  }
+  .floors:fullscreen > #floor1{
+    grid-column:1 !important;
+    grid-row:3 !important;
+  }
+  .floors:fullscreen > #floor3,
+  .floors:fullscreen > #floor1{
+    display:block !important;
+    position:relative !important;
+    width:100% !important;
+    height:auto !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    max-width:none !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    align-self:stretch !important;
+    justify-self:stretch !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+  }
+  .floors:fullscreen > #floor3 > img,
+  .floors:fullscreen > #floor1 > img{
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    max-width:none !important;
+    max-height:none !important;
+    object-fit:fill !important;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+  .floors:fullscreen > #floor3 > .marker-layer,
+  .floors:fullscreen > #floor1 > .marker-layer{
+    position:absolute !important;
+    z-index:4 !important;
+    pointer-events:auto;
+  }
+}
+</style>
 </body></html>
