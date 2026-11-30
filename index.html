@@ -334,7 +334,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 @media(max-width:650px){.ps-work-panel{grid-template-columns:1fr;gap:12px;padding:12px}.ps-chute-area{border-right:0;border-bottom:1px solid #d6e2f3;padding:0 0 12px}.ps-chute-area input{max-width:150px}.ps-reason-options{gap:12px 14px}.ps-reason-options label{font-size:13px}}
 </style>
 <script>
-/* v1.3.75: 소터 작업 현황 시작/완료/취소 전용 음성 안내 추가, 오전 작업 자동 시작은 무음 유지 */
+/* v1.3.76: 소터 작업 현황 시작/완료/취소 전용 음성 안내 추가, 오전 작업 자동 시작은 무음 유지 */
 /* v1.3.72: 메인 작업/출하 작업 진행 상태를 Supabase에 저장하고 모든 PC에 동기화 /  설비 상태 테이블 필수 설비명 저장 오류 수정 / 모든 상태 공통 저장 처리을 실제 스키마(occurred_at)에 맞춰 동기화 확인 및 버전 갱신 */
 (function(){
  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
@@ -345,7 +345,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.75</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.76</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -516,14 +516,14 @@ async function hydrateFromSupabase(){
      type:meta.event_type||r.status||'',detail:safeDetail,operator:meta.operator||''};
    });
    // 최초 접속 시 과거 이력을 읽는 것은 알리지 않고, 접속 이후 새로 들어온 원격 변경만 안내
-   if(remoteRealtimeReady && typeof window.announceRemoteStatus==='function'){
-    incomingLogs.filter(x=>
-      x.eventId &&
-      !knownEventIds.has(x.eventId) &&
-      x.equipmentId!=='WORKFLOW' &&
-      !/^소터작업/.test(String(x.type||'')) &&
-      !/^(오전 작업|메인 작업|당일 출하작업)/.test(String(x.type||''))
-    ).reverse().forEach(x=>window.announceRemoteStatus(x));
+   if(remoteRealtimeReady){
+    incomingLogs.filter(x=>x.eventId&&!knownEventIds.has(x.eventId)).reverse().forEach(x=>{
+     if(x.equipmentId==='WORKFLOW'){
+      if(typeof window.announceRemoteWorkflow==='function')window.announceRemoteWorkflow(x);
+      return;
+     }
+     if(typeof window.announceRemoteStatus==='function')window.announceRemoteStatus(x);
+    });
    }
    state.logs=incomingLogs;
   }
@@ -1309,8 +1309,22 @@ function closeEquipmentFullscreen(){
   return reason?`${prefix}, ${reason} 에러 발생으로 ${statusSentence}`:`${prefix}, ${statusSentence}`;
  }
  function announce(floor,equipmentName,status,detail){if(!desktop())return;const v=read();if(!v.enabled)return;playDingDong();setTimeout(()=>speak(announcementText(floor,equipmentName,status,detail)),520);}
- // 소터 작업 현황 전용 음성 안내: 설비 운영 현황 안내와 별도로 재생합니다.
+ // 소터 작업 현황 전용 음성 안내: 휴대폰에서는 재생하지 않고 PC에서만 재생합니다.
  window.announceWorkflow=function(message){if(!desktop())return;const v=read();if(!v.enabled)return;playDingDong();setTimeout(()=>speak(message),520);};
+ // 휴대폰에서 발생해 서버 동기화된 소터 작업 변경은 PC 스피커로 안내합니다.
+ window.announceRemoteWorkflow=function(log){
+  if(!desktop()||!log)return;
+  const v=read();if(!v.enabled)return;
+  const messages={
+   '메인 작업 시작':'전체 출하작업, 메인작업을 시작합니다.',
+   '메인 작업 시작 취소':'메인 작업 시작 처리가 취소되었습니다.',
+   '당일 출하작업 완료':'금일 전체 출하작업이 완료되었습니다.',
+   '당일 출하작업 완료 취소':'당일 출하작업 완료 처리가 취소되었습니다.'
+  };
+  const message=messages[String(log.type||'')];
+  if(!message)return;
+  playDingDong();setTimeout(()=>speak(message),520);
+ };
  // 휴대폰 등 다른 기기에서 들어온 설비 상태 변경도 PC 음성 안내에 연결
  window.announceRemoteStatus=function(log){
   if(!log || !log.equipment || !log.status)return;
