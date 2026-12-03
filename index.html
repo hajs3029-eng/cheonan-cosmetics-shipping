@@ -418,7 +418,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.93</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.94</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -924,6 +924,11 @@ async function saveStatus(){
   await persistEquipmentStatus(selectedEquip.id,next,log);
   state.statuses[selectedEquip.id]=next;state.logs.unshift(log);save();
   closeModal('statusModal');updateKpis();renderEquipmentMarkers();
+  // iOS Safari/PWA에서 모달을 닫은 뒤 화면이 아래로 밀리는 현상 방지
+  const returnToPageTop=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;};
+  returnToPageTop();
+  requestAnimationFrame(()=>{returnToPageTop();requestAnimationFrame(returnToPageTop);});
+  setTimeout(returnToPageTop,120);
   showToast(selectedEquip.name+' 상태 변경 완료');
  }catch(err){
   console.error('설비 상태 저장 실패:',err);
@@ -1819,11 +1824,11 @@ function closeEquipmentFullscreen(){
 }
 #statusModal .status-info-icon{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;
  border-radius:12px;background:#d4e5ff;font-size:23px}
-#statusModal .status-info-main{min-width:0;display:flex;flex-direction:column;gap:4px;flex:0 0 55%}
+#statusModal .status-info-main{min-width:0;display:flex;flex-direction:column;gap:4px;flex:0 0 46%}
 #statusModal .status-info-kicker,#statusModal .status-info-reason span{font-size:12px;color:#647b9b;font-weight:700}
 #statusModal .status-info-main strong{font-size:17px;line-height:1.35;color:#17375d}
-#statusModal .status-info-reason{min-width:0;max-width:none;flex:1;padding-left:14px;border-left:1px solid #bfd5f5;display:flex;flex-direction:column;gap:5px}
-#statusModal .status-info-reason b{font-size:14px;line-height:1.4;color:#17375d;overflow-wrap:anywhere}
+#statusModal .status-info-reason{min-width:0;max-width:none;flex:1;padding-left:12px;border-left:1px solid #bfd5f5;display:flex;flex-direction:column;gap:5px}
+#statusModal .status-info-reason b{font-size:14px;line-height:1.4;color:#17375d;word-break:keep-all;overflow-wrap:break-word}
 #statusModal .status-info-check{background:#fff5d9;border-color:#f2d48b}
 #statusModal .status-info-check .status-info-icon{background:#ffebbb}
 #statusModal .status-info-stop{background:#fff0f0;border-color:#f2bcbc}
@@ -1834,8 +1839,9 @@ function closeEquipmentFullscreen(){
  #statusModal .current-equipment-status-info{gap:10px;padding:12px;margin-top:16px}
  #statusModal .status-info-icon{width:38px;height:38px;flex-basis:38px;font-size:20px}
  #statusModal .status-info-main strong{font-size:15px}
- #statusModal .status-info-reason{padding-left:10px;max-width:none;flex:1}
- #statusModal .status-info-reason b{font-size:13px}
+ #statusModal .status-info-main{flex-basis:46%}
+ #statusModal .status-info-reason{padding-left:9px;max-width:none;flex:1}
+ #statusModal .status-info-reason b{font-size:13px;word-break:keep-all;overflow-wrap:break-word}
  #statusModal .status-section-divider{margin:19px 0 16px}
 }
 </style>
@@ -1853,4 +1859,16 @@ function closeEquipmentFullscreen(){
 #requiredRegistrantOverlay #requiredRegistrantError{min-height:22px;margin-top:7px;color:#c62828;font-size:13px}
 #requiredRegistrantOverlay button{width:100%;border:0;border-radius:12px;background:#0756b8;color:#fff;font-size:17px;font-weight:700;padding:15px;margin-top:8px}
 #requiredRegistrantOverlay small{display:block;text-align:center;color:#758398;margin-top:14px}
+</style>
+
+<style>
+/* v1.3.94: 사유 영역을 왼쪽으로 넓히고 한글 단어 단위 줄바꿈 */
+#statusModal .status-info-main{flex-basis:46%}
+#statusModal .status-info-reason{padding-left:12px}
+#statusModal .status-info-reason b{word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:650px){
+ #statusModal .status-info-main{flex-basis:46%}
+ #statusModal .status-info-reason{padding-left:9px}
+ #statusModal .status-info-reason b{word-break:keep-all;overflow-wrap:break-word}
+}
 </style>
