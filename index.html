@@ -418,7 +418,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.88</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.89</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -544,7 +544,7 @@ const key='cheonan_shipping_monitor_v1';
 let state=JSON.parse(localStorage.getItem(key)||'{}');
 state.statuses=state.statuses||{};state.logs=state.logs||[];state.sorter=state.sorter||{done:false,day:''};state.workflow=state.workflow||{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
 const USER_NAME_KEY='cheonan_shipping_user_name_v1';
-function getRegistrantName(){return (localStorage.getItem(USER_NAME_KEY)||'').trim();}
+function getRegistrantName(){const name=(localStorage.getItem(USER_NAME_KEY)||'').trim();if(!name||['미등록 사용자','미등록','사용자 미등록'].includes(name)){localStorage.removeItem(USER_NAME_KEY);return '';}return name;}
 function requireRegistrantName(){const name=getRegistrantName();if(!name)throw new Error('먼저 이 기기의 사용자 이름을 등록해 주세요.');return name;}
 function showRegistrantSetup(){
  if(getRegistrantName()){initSupabaseRealtime();return;}
@@ -1778,7 +1778,7 @@ function closeEquipmentFullscreen(){
 
 </body></html>
 <style>
-/* v1.3.88: 필수 사용자 등록 모달 - 닫기/건너뛰기 불가 */
+/* v1.3.89: 기존 미등록 단말기 재등록 처리 - 닫기/건너뛰기 불가 */
 #requiredRegistrantOverlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,24,50,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #requiredRegistrantOverlay .required-registrant-card{width:min(100%,460px);box-sizing:border-box;background:#fff;color:#102b50;border-radius:22px;padding:28px 24px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
 #requiredRegistrantOverlay h2{margin:0 0 12px;font-size:25px}
