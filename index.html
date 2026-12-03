@@ -91,6 +91,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  .status-marker{background-color:#079447;position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1px 4px;border:1.5px solid #fff;border-radius:999px;transform:translate(-50%,-50%);background-color:#079638;box-shadow:0 1px 3px #001b3d55;cursor:pointer;pointer-events:auto;z-index:5;color:#fff;font-size:clamp(6px,.72vw,10px);line-height:1;font-weight:900;white-space:nowrap;text-align:center;overflow:hidden;letter-spacing:-.35px;text-overflow:clip}
 .status-marker.normal{background:#079638!important;background-color:#079638!important;opacity:1}
 .status-marker.check{background:#f5a400!important;background-color:#f5a400!important;opacity:1}
+.status-marker.preventive{background:#1765c5!important;background-color:#1765c5!important;opacity:1}
 .status-marker.stop{background:#ed3030!important;background-color:#ed3030!important;opacity:1}
 .status-marker.multiline{white-space:normal;line-height:1.02;flex-direction:column;gap:0;padding:2px 4px;letter-spacing:-.25px;overflow:hidden;word-break:keep-all;}
 .status-list{display:grid;gap:8px}
@@ -736,7 +737,7 @@ function renderEquipmentMarkers(){
  ['3층','1층'].forEach(f=>{
   let layer=document.getElementById(f==='3층'?'markers3':'markers1');
   layer.innerHTML=equipment.filter(e=>e.floor===f).map(e=>{
-   let p=markerPositions[e.id],s=getStatus(e),cls=s==='중지'?'stop':s==='점검'?'check':'normal';
+   let p=markerPositions[e.id],s=getStatus(e),cls=s==='중지'?'stop':s==='점검'?'check':s==='예방'?'preventive':'normal';
    let label=e.id==='LCV-xx'?'대량투입 C/V':e.id==='BCV-xx'?'박스이송 C/V':e.name;
    let multiline=false;
    if(e.id==='3F-CONT-01'||e.id==='1F-CONT-01'){label='연속<br>반송기';multiline=true;}
@@ -866,7 +867,7 @@ async function completeShipment(){
  await commitWorkflow(next,log,message);
 }
 function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${displayEquipmentCode(e)?displayEquipmentCode(e)+' · ':''}${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
-function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':'가동 중지'}
+function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':s==='예방'?'예방 정비':'가동 중지'}
 function selectEquipment(id){selectedEquip=equipment.find(e=>e.id===id);closeModal('equipmentModal');document.getElementById('selectedEquipment').value=`${selectedEquip.floor} · ${selectedEquip.name}${displayEquipmentCode(selectedEquip)?' ('+displayEquipmentCode(selectedEquip)+')':''}`;document.getElementById('newStatus').value=getStatus(selectedEquip);document.getElementById('workText').value='';document.getElementById('psChuteNumber').value='';document.querySelectorAll('input[name="psReason"]').forEach(x=>x.checked=false);document.getElementById('psOtherDetail').value='';togglePSOther();updateReasonLabel();document.getElementById('statusModal').classList.add('show');}
 function updateReasonLabel(){let s=document.getElementById('newStatus').value;document.getElementById('reasonLabel').textContent=(s==='예방'?'예방 정비 내용':'작업 내용')+' (선택)';document.getElementById('workText').placeholder='작업 내용은 필요할 경우 입력해 주세요.';const isPS=!!selectedEquip&&['PS-01','PS-02'].includes(selectedEquip.id);document.getElementById('genericWorkField').style.display=isPS?'none':'block';document.getElementById('psWorkField').style.display=isPS?'block':'none';document.querySelectorAll('#statusChoiceGrid .status-choice').forEach(b=>{const active=b.dataset.status===s;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',active?'true':'false');});}
 
@@ -1692,7 +1693,7 @@ function closeEquipmentFullscreen(){
 
 
 <style id="sorter-bottom-actions-v1385">
-/* v1.3.85: 소터 작업 현황 아래 이력 조회/긴급 상황 버튼 2개 나란히 배치 */
+/* v1.3.87: 소터 작업 현황 아래 이력 조회/긴급 상황 버튼 2개 나란히 배치 */
 @media (min-width:1101px){
   .side.sorter-panel{
     grid-template-columns:190px minmax(0,2.1fr) minmax(220px,1.2fr);
