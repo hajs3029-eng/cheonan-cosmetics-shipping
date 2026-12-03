@@ -417,7 +417,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.83</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.84</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -1302,6 +1302,36 @@ function openEquipmentFullscreen(){
 function closeEquipmentFullscreen(){
  if(document.fullscreenElement && document.exitFullscreen){document.exitFullscreen().catch(()=>{});}
 }
+// 전체화면 진입 시 긴급 경고창을 전체화면 요소 안으로 이동해 최상단에 표시합니다.
+(function(){
+ const alertId='emergencyAlertScreen';
+ let originalParent=null, originalNextSibling=null;
+ function syncEmergencyFullscreenLayer(){
+  const alert=document.getElementById(alertId);
+  const panel=document.querySelector('.floors');
+  if(!alert||!panel)return;
+  if(document.fullscreenElement===panel){
+   if(alert.parentElement!==panel){
+    originalParent=alert.parentElement;
+    originalNextSibling=alert.nextSibling;
+    panel.appendChild(alert);
+   }
+   alert.style.zIndex='2147483647';
+  }else if(alert.parentElement===panel){
+   alert.style.zIndex='';
+   if(originalParent){
+    if(originalNextSibling&&originalNextSibling.parentNode===originalParent)originalParent.insertBefore(alert,originalNextSibling);
+    else originalParent.appendChild(alert);
+   }else{
+    document.body.appendChild(alert);
+   }
+   originalParent=null;
+   originalNextSibling=null;
+  }
+ }
+ document.addEventListener('fullscreenchange',syncEmergencyFullscreenLayer);
+ document.addEventListener('webkitfullscreenchange',syncEmergencyFullscreenLayer);
+})();
 </script>
 
 
