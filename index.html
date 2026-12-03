@@ -418,7 +418,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.89</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.90</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -574,6 +574,11 @@ function showRegistrantSetup(){
  setTimeout(()=>input.focus(),80);
 }
 function setRegistrantName(name){name=String(name||'').trim();if(!name)throw new Error('사용자 이름을 입력해 주세요.');localStorage.setItem(USER_NAME_KEY,name);return name;}
+const DEVICE_ID_KEY='cheonan_shipping_device_id_v1';
+function getShippingDeviceId(){let id=localStorage.getItem(DEVICE_ID_KEY);if(!id){id=(crypto&&crypto.randomUUID)?crypto.randomUUID():('device-'+Date.now()+'-'+Math.random().toString(16).slice(2));localStorage.setItem(DEVICE_ID_KEY,id);}return id;}
+function getShippingDeviceType(){const ua=navigator.userAgent||'';if(/iPad|Tablet|SM-T|Tab\b/i.test(ua))return '태블릿';if(/Mobi|Android|iPhone|iPod/i.test(ua))return '모바일';return 'PC';}
+async function syncShippingDeviceRegistration(){if(!supabaseClient)return;const name=getRegistrantName();if(!name)return;const deviceId=getShippingDeviceId();const {error}=await supabaseClient.rpc('register_shipping_device',{p_device_id:deviceId,p_registrant_name:name,p_device_type:getShippingDeviceType()});if(error)throw error;const {data:serverName,error:nameError}=await supabaseClient.rpc('get_shipping_device_name',{p_device_id:deviceId});if(nameError)throw nameError;if(serverName&&serverName!==name)localStorage.setItem(USER_NAME_KEY,serverName);}
+async function touchShippingDevice(){if(!supabaseClient||!getRegistrantName())return;const {error}=await supabaseClient.rpc('touch_shipping_device',{p_device_id:getShippingDeviceId()});if(error)console.warn('기기 접속 시간 갱신 실패:',error);}
 
 let selectedEquip=null,calStart=null,calEnd=null,calViewA=new Date(now().getFullYear(),now().getMonth(),1),calViewB=new Date(now().getFullYear(),now().getMonth(),1);let filteredLogs=[];
 let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false, remotePollTimer=null, serverReady=false, workflowCommitBusy=false, sorterCommitBusy=false;
@@ -693,7 +698,10 @@ async function initSupabaseRealtime(){
  if(!supabaseConfigured()){setConnectionLabel('서버 연결 끊김');return;}
  if(!window.supabase||!window.supabase.createClient){setConnectionLabel('서버 연결 끊김');return;}
  supabaseClient=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
+ try{await syncShippingDeviceRegistration();}catch(regErr){console.error('기기 등록 정보 서버 동기화 실패:',regErr);}
  await hydrateFromSupabase();
+ touchShippingDevice().catch(()=>{});
+ if(!window.shippingDeviceHeartbeat){window.shippingDeviceHeartbeat=setInterval(()=>{if(document.visibilityState==='visible')touchShippingDevice().catch(()=>{});},5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')touchShippingDevice().catch(()=>{});});}
  realtimeChannel=supabaseClient.channel('shipping-monitor-live')
   // 실제 생성한 shipping_ 테이블을 구독해야 다른 기기의 변경을 수신할 수 있음
   .on('postgres_changes',{event:'*',schema:'public',table:'shipping_equipment_statuses'},()=>hydrateFromSupabase())
@@ -1127,11 +1135,28 @@ showRegistrantSetup();
   const toolbar=document.querySelector('#historyView .toolbar');if(toolbar&&!$('historyAdminBtn')){const b=document.createElement('button');b.id='historyAdminBtn';b.className='navbtn admin-toolbar-btn';b.textContent='⚙ 관리자 모드';b.onclick=adminLogin;toolbar.appendChild(b);}
  }
  window.adminLogin=function(){let back=document.getElementById('adminLoginBack');if(!back){back=document.createElement('div');back.id='adminLoginBack';back.className='admin-login-back';back.innerHTML='<div class="admin-login-card" role="dialog" aria-modal="true"><h2>🔒 관리자 로그인</h2><p>숫자 비밀번호를 입력해 주세요.</p><input id="adminLoginPass" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="12" aria-label="관리자 비밀번호"><div class="admin-login-actions"><button type="button" class="secondary" id="adminLoginCancel">취소</button><button type="button" id="adminLoginConfirm">확인</button></div></div>';document.body.appendChild(back);back.addEventListener('click',e=>{if(e.target===back)back.classList.remove('show')});back.querySelector('#adminLoginCancel').onclick=()=>back.classList.remove('show');back.querySelector('#adminLoginConfirm').onclick=verifyAdminLogin;back.querySelector('#adminLoginPass').addEventListener('keydown',e=>{if(e.key==='Enter')verifyAdminLogin();});}const field=document.getElementById('adminLoginPass');field.value='';back.classList.add('show');setTimeout(()=>field.focus(),120);};
- async function verifyAdminLogin(){const field=document.getElementById('adminLoginPass'),pass=field.value;if(!pass){alert('비밀번호를 입력해 주세요.');field.focus();return;}if(!supabaseClient){alert('서버에 연결되어 있지 않습니다. 잠시 후 다시 시도해 주세요.');return;}const confirmButton=document.getElementById('adminLoginConfirm');if(confirmButton)confirmButton.disabled=true;try{const {data,error}=await supabaseClient.rpc('verify_shipping_admin_password',{p_password:pass});if(error)throw error;if(data!==true){alert('비밀번호가 올바르지 않습니다.');field.value='';field.focus();return;}document.getElementById('adminLoginBack').classList.remove('show');window.adminAuthenticated=true;openAdminHome();}catch(err){console.error('관리자 로그인 확인 실패:',err);alert('서버에서 비밀번호를 확인하지 못했습니다.\nSupabase 관리자 비밀번호 설정 SQL이 적용되어 있는지 확인해 주세요.');}finally{if(confirmButton)confirmButton.disabled=false;}}
+ async function verifyAdminLogin(){const field=document.getElementById('adminLoginPass'),pass=field.value;if(!pass){alert('비밀번호를 입력해 주세요.');field.focus();return;}if(!supabaseClient){alert('서버에 연결되어 있지 않습니다. 잠시 후 다시 시도해 주세요.');return;}const confirmButton=document.getElementById('adminLoginConfirm');if(confirmButton)confirmButton.disabled=true;try{const {data,error}=await supabaseClient.rpc('verify_shipping_admin_password',{p_password:pass});if(error)throw error;if(data!==true){alert('비밀번호가 올바르지 않습니다.');field.value='';field.focus();return;}document.getElementById('adminLoginBack').classList.remove('show');window.adminAuthenticated=true;window.adminSessionPassword=pass;openAdminHome();}catch(err){console.error('관리자 로그인 확인 실패:',err);alert('서버에서 비밀번호를 확인하지 못했습니다.\nSupabase 관리자 비밀번호 설정 SQL이 적용되어 있는지 확인해 주세요.');}finally{if(confirmButton)confirmButton.disabled=false;}}
  window.closeAdmin=function(){if(window.adminAuthenticated){openAdminHome();}else{$('adminOverlay').classList.remove('show');}};
- window.exitAdmin=function(){window.adminAuthenticated=false;$('adminOverlay').classList.remove('show');};
+ window.exitAdmin=function(){window.adminAuthenticated=false;window.adminSessionPassword='';$('adminOverlay').classList.remove('show');};
  function showAdmin(title,html){$('adminTitle').textContent=title;$('adminContent').innerHTML=html;$('adminOverlay').classList.add('show');const close=$('adminCloseBtn');if(close){close.textContent=title==='관리자 모드'?'나가기':'닫기';close.onclick=title==='관리자 모드'?exitAdmin:closeAdmin;}}
- window.openAdminHome=function(){showAdmin('관리자 모드',`<div class="admin-grid"><button class="admin-tile" onclick="adminHistory()">🗂 이력 관리 및 삭제<small>기간·설비별 검색 및 다중 삭제</small></button><button class="admin-tile" onclick="adminStats()">📊 통계 및 엑셀 다운로드<small>설비별 현황과 월별 작업 추이</small></button><button class="admin-tile" onclick="adminPassword()">🔐 비밀번호 변경<small>관리자 로그인 비밀번호 설정</small></button><button class="admin-tile" onclick="adminHistoryExport()">⇩ 전체 이력 다운로드<small>전체 작업 이력을 엑셀로 저장</small></button></div>`);};
+ window.openAdminHome=function(){showAdmin('관리자 모드',`<div class="admin-grid"><button class="admin-tile" onclick="adminHistory()">🗂 이력 관리 및 삭제<small>기간·설비별 검색 및 다중 삭제</small></button><button class="admin-tile" onclick="adminStats()">📊 통계 및 엑셀 다운로드<small>설비별 현황과 월별 작업 추이</small></button><button class="admin-tile" onclick="adminPassword()">🔐 비밀번호 변경<small>관리자 로그인 비밀번호 설정</small></button><button class="admin-tile" onclick="adminHistoryExport()">⇩ 전체 이력 다운로드<small>전체 작업 이력을 엑셀로 저장</small></button><button class="admin-tile" onclick="adminRegisteredUsers()">👥 등록자 현황<small>등록 기기 확인 및 사용자 이름 수정</small></button></div>`);};
+ window.adminRegisteredUsers=async function(){
+  if(!window.adminAuthenticated||!window.adminSessionPassword){alert('관리자 로그인이 필요합니다.');return;}
+  showAdmin('등록자 현황',`<div class="admin-row"><span id="aruCount" class="admin-note">등록 현황을 불러오는 중...</span><button type="button" onclick="adminRegisteredUsers()">새로고침</button></div><div class="admin-scroll"><table class="admin-table"><thead><tr><th>No</th><th>사용자 이름</th><th>기기</th><th>최초 등록</th><th>최근 접속</th><th>수정</th></tr></thead><tbody id="aruRows"><tr><td colspan="6">불러오는 중...</td></tr></tbody></table></div><p class="admin-note">동일한 이름으로 여러 기기를 등록할 수 있습니다. 이름 수정은 선택한 기기에만 적용되며, 기존 작업 이력의 등록자 이름은 변경하지 않습니다.</p>`);
+  try{
+   const {data,error}=await supabaseClient.rpc('get_shipping_registered_devices',{p_password:window.adminSessionPassword});
+   if(error)throw error;if(!Array.isArray(data))throw new Error('관리자 인증이 만료되었거나 비밀번호 확인에 실패했습니다.');
+   const esc=escapeHtml;const fmt=v=>v?new Date(v).toLocaleString('ko-KR',{hour12:false}):'-';
+   $('aruCount').textContent=`등록 기기 ${data.length}대 · 사용자 ${new Set(data.map(x=>x.registrant_name)).size}명`;
+   $('aruRows').innerHTML=data.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.registrant_name||'')}</td><td>${esc(x.device_type||'기타')}</td><td>${fmt(x.registered_at)}</td><td>${fmt(x.last_seen_at)}</td><td><button type="button" onclick="editRegisteredDeviceName('${String(x.device_id).replace(/'/g,'')}','${String(x.registrant_name||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">이름 수정</button></td></tr>`).join('')||'<tr><td colspan="6">등록된 기기가 없습니다.</td></tr>';
+  }catch(err){console.error('등록자 현황 조회 실패:',err);$('aruCount').textContent='조회 실패';$('aruRows').innerHTML=`<tr><td colspan="6">등록자 현황을 불러오지 못했습니다: ${escapeHtml(err.message||'오류')}</td></tr>`;}
+ };
+ window.editRegisteredDeviceName=async function(deviceId,currentName){
+  if(!window.adminAuthenticated||!window.adminSessionPassword){alert('관리자 로그인이 필요합니다.');return;}
+  const next=prompt('수정할 사용자 이름을 입력해 주세요.',currentName||'');if(next===null)return;if(!next.trim()){alert('이름을 입력해 주세요.');return;}
+  try{const {data,error}=await supabaseClient.rpc('update_shipping_registered_device_name',{p_password:window.adminSessionPassword,p_device_id:deviceId,p_new_registrant_name:next.trim()});if(error)throw error;if(data!==true)throw new Error('관리자 인증에 실패했습니다.');if(deviceId===getShippingDeviceId())localStorage.setItem(USER_NAME_KEY,next.trim());showToast('해당 기기의 사용자 이름이 수정되었습니다.');await adminRegisteredUsers();}
+  catch(err){console.error('등록자 이름 수정 실패:',err);alert('이름을 수정하지 못했습니다.\n'+(err.message||'알 수 없는 오류'));}
+ };
  window.adminHistory=function(){const d=now(),first=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),today=dateKey(d);showAdmin('이력 관리 및 삭제',`<div class="admin-filters"><label>시작일 <input type="date" id="ahStart" value="${first}"></label><label>종료일 <input type="date" id="ahEnd" value="${today}"></label><select id="ahEquip"><option value="전체">전체 설비</option>${equipment.map(e=>`<option value="${e.id}">${e.floor} ${e.name}</option>`).join('')}</select><select id="ahType"><option value="전체">전체 유형</option>${['정상 복구','점검 / 정비','가동 중지','예방 정비','소터작업 완료','소터작업 취소'].map(t=>`<option>${t}</option>`).join('')}</select><button onclick="renderAdminHistory()">검색</button></div><div class="admin-row"><label><input type="checkbox" id="ahAll" onchange="document.querySelectorAll('.ah-check').forEach(x=>x.checked=this.checked)"> 전체 선택</label><button onclick="deleteAdminSelected()">선택 이력 삭제</button><span id="ahCount" class="admin-note"></span></div><div class="admin-scroll"><table class="admin-table"><thead><tr><th>No</th><th>선택</th><th>일시</th><th>설비</th><th>유형</th><th>내용</th><th>등록자</th><th>수정</th></tr></thead><tbody id="ahRows"></tbody></table></div>`);renderAdminHistory();};
  window.renderAdminHistory=function(){const s=$('ahStart').value,e=$('ahEnd').value,eq=$('ahEquip').value,t=$('ahType').value;window.adminFiltered=(state.logs||[]).filter(x=>(!s||x.time.slice(0,10)>=s)&&(!e||x.time.slice(0,10)<=e)&&(eq==='전체'||x.equipmentId===eq)&&(t==='전체'||x.type===t)).sort((a,b)=>b.time.localeCompare(a.time));$('ahCount').textContent=`검색 ${adminFiltered.length}건`;$('ahRows').innerHTML=adminFiltered.map((x,i)=>`<tr><td>${i+1}</td><td><input class="ah-check" type="checkbox" value="${x.id}"></td><td>${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</td><td>${escapeHtml(x.equipment||'')}</td><td>${escapeHtml(x.type||'')}</td><td>${escapeHtml(x.detail||'')}</td><td>${escapeHtml(x.registrantName||x.operator||'-')}</td><td><button type="button" onclick="editLogRegistrant('${String(x.id).replace(/'/g,'')}')">등록자 수정</button></td></tr>`).join('')||'<tr><td colspan="8">조회된 이력이 없습니다.</td></tr>';};
  window.editLogRegistrant=async function(logId){
@@ -1778,7 +1803,7 @@ function closeEquipmentFullscreen(){
 
 </body></html>
 <style>
-/* v1.3.89: 기존 미등록 단말기 재등록 처리 - 닫기/건너뛰기 불가 */
+/* v1.3.90: 기존 미등록 단말기 재등록 처리 - 닫기/건너뛰기 불가 */
 #requiredRegistrantOverlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,24,50,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #requiredRegistrantOverlay .required-registrant-card{width:min(100%,460px);box-sizing:border-box;background:#fff;color:#102b50;border-radius:22px;padding:28px 24px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
 #requiredRegistrantOverlay h2{margin:0 0 12px;font-size:25px}
