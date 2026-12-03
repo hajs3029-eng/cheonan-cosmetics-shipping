@@ -417,7 +417,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.85</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.86</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -479,7 +479,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  </div>
  <div class="panel">
   <div class="result-head"><strong>이력 내역 <span id="resultCount" style="color:#0756bd">총 0건</span></strong><button class="export" onclick="exportCSV()">⇩ 엑셀 다운로드</button></div>
-  <div class="tablewrap"><table><thead><tr><th>No</th><th>일시</th><th>층</th><th>설비</th><th>작업 종류</th><th>상세 내용</th><th>작업자</th></tr></thead><tbody id="historyRows"><tr><td colspan="7" class="empty">조회된 이력이 없습니다.</td></tr></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>No</th><th>일시</th><th>층</th><th>설비</th><th>작업 종류</th><th>상세 내용</th><th>등록자</th></tr></thead><tbody id="historyRows"><tr><td colspan="7" class="empty">조회된 이력이 없습니다.</td></tr></tbody></table></div>
  </div>
 </section>
 </main>
@@ -487,7 +487,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <div id="statusListModal" class="modal-back"><div class="modal"><h2 id="statusListTitle">설비 상태 목록</h2><p id="statusListSub" style="color:#60748f;margin-top:-8px"></p><div id="statusListItems" class="status-list"></div><div class="modal-actions"><button class="secondary" onclick="closeModal('statusListModal')">닫기</button></div></div></div>
 <div id="equipmentModal" class="modal-back"><div class="modal"><h2 id="pickerTitle">설비 선택</h2><p style="color:#60748f;margin-top:-8px">상태를 변경할 설비를 선택해 주세요.</p><div id="equipmentButtons" class="equip-grid"></div><div class="modal-actions"><button class="secondary" onclick="closeModal('equipmentModal')">닫기</button></div></div></div>
 <div id="statusModal" class="modal-back"><div class="modal"><h2 id="statusTitle">설비 상태 변경</h2><div class="field"><label>설비</label><input id="selectedEquipment" readonly></div><div class="field"><label>변경할 상태</label><div class="status-choice-grid" id="statusChoiceGrid"><button type="button" class="status-choice status-choice-normal" data-status="정상" onclick="chooseStatus('정상')"><i></i>정상 가동</button><button type="button" class="status-choice status-choice-check" data-status="점검" onclick="chooseStatus('점검')"><i></i>점검·정비</button><button type="button" class="status-choice status-choice-stop" data-status="중지" onclick="chooseStatus('중지')"><i></i>가동 중지</button><button type="button" class="status-choice status-choice-preventive" data-status="예방" onclick="chooseStatus('예방')"><i></i>예방 정비</button></div><select id="newStatus" onchange="updateReasonLabel()"><option value="정상">정상 가동</option><option value="점검">점검 / 정비</option><option value="중지">가동 중지</option></select></div><div class="field" id="genericWorkField"><label id="reasonLabel">작업 내용 (선택)</label><textarea id="workText" placeholder="작업 내용은 필요할 경우 입력해 주세요."></textarea></div>
-<div class="field ps-work-field" id="psWorkField" style="display:none"><label>작업 내용 (선택)</label><div class="ps-work-panel"><div class="ps-chute-area"><label for="psChuteNumber">슈트</label><input id="psChuteNumber" type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" placeholder="숫자" oninput="updatePSWorkDetail()"></div><div class="ps-reason-area"><div class="ps-reason-title">사유 (선택)</div><div class="ps-reason-options"><label><input type="checkbox" name="psReason" value="슈 탈락" onchange="togglePSOther();updatePSWorkDetail()"><span>슈 탈락</span></label><label><input type="checkbox" name="psReason" value="타이어 마모" onchange="togglePSOther();updatePSWorkDetail()"><span>타이어 마모</span></label><label><input type="checkbox" name="psReason" value="핀 뽑힘" onchange="togglePSOther();updatePSWorkDetail()"><span>핀 뽑힘</span></label><label><input type="checkbox" name="psReason" value="기타" onchange="togglePSOther();updatePSWorkDetail()"><span>🚨 기타</span></label></div><div class="ps-other-detail" id="psOtherDetailWrap" style="display:none"><input id="psOtherDetail" type="text" placeholder="상세 사유를 입력해 주세요." oninput="updatePSWorkDetail()"></div></div></div><textarea id="workText" class="ps-work-storage" aria-hidden="true" tabindex="-1"></textarea></div><div class="field"><label>작업자 (선택)</label><input id="operator" placeholder="작업자 이름"></div><div class="modal-actions"><button class="secondary" onclick="closeModal('statusModal')">취소</button><button class="primary" onclick="saveStatus()">저장</button></div></div></div>
+<div class="field ps-work-field" id="psWorkField" style="display:none"><label>작업 내용 (선택)</label><div class="ps-work-panel"><div class="ps-chute-area"><label for="psChuteNumber">슈트</label><input id="psChuteNumber" type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" placeholder="숫자" oninput="updatePSWorkDetail()"></div><div class="ps-reason-area"><div class="ps-reason-title">사유 (선택)</div><div class="ps-reason-options"><label><input type="checkbox" name="psReason" value="슈 탈락" onchange="togglePSOther();updatePSWorkDetail()"><span>슈 탈락</span></label><label><input type="checkbox" name="psReason" value="타이어 마모" onchange="togglePSOther();updatePSWorkDetail()"><span>타이어 마모</span></label><label><input type="checkbox" name="psReason" value="핀 뽑힘" onchange="togglePSOther();updatePSWorkDetail()"><span>핀 뽑힘</span></label><label><input type="checkbox" name="psReason" value="기타" onchange="togglePSOther();updatePSWorkDetail()"><span>🚨 기타</span></label></div><div class="ps-other-detail" id="psOtherDetailWrap" style="display:none"><input id="psOtherDetail" type="text" placeholder="상세 사유를 입력해 주세요." oninput="updatePSWorkDetail()"></div></div></div><textarea id="workText" class="ps-work-storage" aria-hidden="true" tabindex="-1"></textarea></div><div class="modal-actions"><button class="secondary" onclick="closeModal('statusModal')">취소</button><button class="primary" onclick="saveStatus()">저장</button></div></div></div>
 <div id="detailModal" class="modal-back"><div class="modal"><h2>이력 상세</h2><div id="detailContent"></div><div class="modal-actions"><button class="primary" onclick="closeModal('detailModal')">닫기</button></div></div></div>
 <div id="toast" class="toast"></div>
 
@@ -542,6 +542,11 @@ const equipment = [
 const key='cheonan_shipping_monitor_v1';
 let state=JSON.parse(localStorage.getItem(key)||'{}');
 state.statuses=state.statuses||{};state.logs=state.logs||[];state.sorter=state.sorter||{done:false,day:''};state.workflow=state.workflow||{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
+const USER_NAME_KEY='cheonan_shipping_user_name_v1';
+function getRegistrantName(){return (localStorage.getItem(USER_NAME_KEY)||'').trim();}
+function requireRegistrantName(){let name=getRegistrantName();while(!name){name=(window.prompt('사용자 이름을 등록해 주세요.\n이 기기에서 설비·소터·긴급 상황 이력에 자동 기록됩니다.')||'').trim();if(!name){if(!confirm('사용자 이름이 없으면 이력에 등록자를 기록할 수 없습니다. 다시 입력하시겠습니까?')){name='미등록 사용자';break;}}}localStorage.setItem(USER_NAME_KEY,name);return name;}
+function setRegistrantName(name){name=String(name||'').trim();if(!name)throw new Error('사용자 이름을 입력해 주세요.');localStorage.setItem(USER_NAME_KEY,name);return name;}
+
 let selectedEquip=null,calStart=null,calEnd=null,calViewA=new Date(now().getFullYear(),now().getMonth(),1),calViewB=new Date(now().getFullYear(),now().getMonth(),1);let filteredLogs=[];
 let supabaseClient=null, realtimeChannel=null, remoteHydrating=false, remoteRealtimeReady=false, remotePollTimer=null, serverReady=false, workflowCommitBusy=false, sorterCommitBusy=false;
 function save(){localStorage.setItem(key,JSON.stringify(state));}
@@ -569,7 +574,8 @@ async function persistEquipmentStatus(equipmentId,status,log){
   equipment_id:equipmentId,
   equipment_name:log.floor+' '+log.equipment,
   status:log.status||log.type||'',
-  work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
+  registrant_name:log.registrantName||getRegistrantName(),
+  work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||'',registrant_name:log.registrantName||getRegistrantName()}),
   occurred_at:log.time||new Date().toISOString()
  });
  if(logError)throw logError;
@@ -586,7 +592,8 @@ async function persistSorterState(nextSorter, nextWorkflow, log){
  const {error:logError}=await supabaseClient.from('shipping_equipment_logs').insert({
   equipment_id:log.equipmentId||'',equipment_name:log.floor+' '+log.equipment,
   status:log.status||log.type||'',
-  work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||''}),
+  registrant_name:log.registrantName||getRegistrantName(),
+  work_content:JSON.stringify({eventId:log.eventId||makeEventId(),floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:log.operator||'',registrant_name:log.registrantName||getRegistrantName()}),
   occurred_at:log.time||new Date().toISOString()
  });
  if(logError){
@@ -602,7 +609,7 @@ async function hydrateFromSupabase(){
   remoteHydrating=true;
   const [statusRes,logRes,sorterRes]=await Promise.all([
    supabaseClient.from('shipping_equipment_statuses').select('equipment_id,status'),
-   supabaseClient.from('shipping_equipment_logs').select('id,equipment_id,equipment_name,status,work_content,occurred_at').order('occurred_at',{ascending:false}).limit(2000),
+   supabaseClient.from('shipping_equipment_logs').select('id,equipment_id,equipment_name,status,work_content,occurred_at,registrant_name').order('occurred_at',{ascending:false}).limit(2000),
    supabaseClient.from('shipping_sorter_status').select('work_status').eq('id',1).maybeSingle()
   ]);
   if(statusRes.error)throw statusRes.error;
@@ -626,7 +633,7 @@ async function hydrateFromSupabase(){
      floor:meta.floor||((r.equipment_name||'').startsWith('3층')?'3층':(r.equipment_name||'').startsWith('1층')?'1층':'전체'),
      equipment:meta.equipment||(r.equipment_name||'').replace(/^(3층|1층)\\s*/, ''),
      equipmentId:r.equipment_id,prev:meta.previous_status||'',status:r.status||'',
-     type:meta.event_type||r.status||'',detail:safeDetail,operator:meta.operator||''};
+     type:meta.event_type||r.status||'',detail:safeDetail,operator:meta.operator||'',registrantName:r.registrant_name||meta.registrant_name||''};
    });
    // 최초 접속 시 과거 이력을 읽는 것은 알리지 않고, 접속 이후 새로 들어온 원격 변경만 안내
    if(remoteRealtimeReady){
@@ -771,7 +778,7 @@ function ensureWorkflowDay(){
  }
  if(isWeekday(d)&&d.getHours()>=9&&!state.workflow.morningStarted){
   const next={...state.workflow,morningStarted:true};
-  const log={id:Date.now(),eventId:makeEventId(),time:d.toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev:'대기',status:'오전 작업 진행 중',type:'오전 작업 자동 시작',detail:'평일 오전 09:00 자동 시작',operator:''};
+  const log={id:Date.now(),eventId:makeEventId(),time:d.toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev:'대기',status:'오전 작업 진행 중',type:'오전 작업 자동 시작',detail:'평일 오전 09:00 자동 시작',operator:'',registrantName:getRegistrantName()};
   workflowCommitBusy=true;
   (async()=>{await persistWorkflowState(next,state.sorter);await persistWorkflowLog(log);state.workflow=next;state.logs.unshift(log);save();refreshWorkflow();})()
    .catch(err=>{console.error('오전 작업 자동 시작 서버 저장 실패:',err);showToast('서버 연결 문제로 오전 작업 자동 시작을 처리하지 못했습니다.');})
@@ -793,7 +800,7 @@ function refreshWorkflow(){
  shipment.disabled=!serverReady||!w.mainStarted||workflowCommitBusy;
 }
 function makeWorkflowLog(type,detail,prev,status){
- return {id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev,status,type,detail,operator:''};
+ return {id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev,status,type,detail,operator:'',registrantName:getRegistrantName()};
 }
 async function persistWorkflowState(nextWorkflow,nextSorter=state.sorter){
  if(!supabaseClient||!serverReady||remoteHydrating)throw new Error('서버 연결이 확인되지 않았습니다. 연결 후 다시 시도해 주세요.');
@@ -803,7 +810,7 @@ async function persistWorkflowState(nextWorkflow,nextSorter=state.sorter){
 }
 async function persistWorkflowLog(log){
  if(!supabaseClient||!serverReady||remoteHydrating)throw new Error('서버 연결이 확인되지 않았습니다.');
- const {error}=await supabaseClient.from('shipping_equipment_logs').insert({equipment_id:log.equipmentId||'WORKFLOW',equipment_name:log.floor+' '+log.equipment,status:log.status||log.type||'',work_content:JSON.stringify({eventId:log.eventId,floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:''}),occurred_at:log.time||new Date().toISOString()});
+ const {error}=await supabaseClient.from('shipping_equipment_logs').insert({equipment_id:log.equipmentId||'WORKFLOW',equipment_name:log.floor+' '+log.equipment,status:log.status||log.type||'',registrant_name:log.registrantName||getRegistrantName(),work_content:JSON.stringify({eventId:log.eventId,floor:log.floor,equipment:log.equipment,previous_status:log.prev||'',event_type:log.type||'',detail:log.detail||'',operator:'',registrant_name:log.registrantName||getRegistrantName()}),occurred_at:log.time||new Date().toISOString()});
  if(error)throw error;
  return true;
 }
@@ -860,7 +867,7 @@ async function completeShipment(){
 }
 function openEquipmentPicker(floor){document.getElementById('pickerTitle').textContent=floor+' 설비 선택';let list=equipment.filter(e=>e.floor===floor);document.getElementById('equipmentButtons').innerHTML=list.map(e=>`<button class="equip-btn" onclick="selectEquipment('${e.id}')"><b>${e.name}</b><small>${displayEquipmentCode(e)?displayEquipmentCode(e)+' · ':''}${statusLabel(getStatus(e))}</small></button>`).join('');document.getElementById('equipmentModal').classList.add('show');}
 function statusLabel(s){return s==='정상'?'정상 가동':s==='점검'?'점검 / 정비':'가동 중지'}
-function selectEquipment(id){selectedEquip=equipment.find(e=>e.id===id);closeModal('equipmentModal');document.getElementById('selectedEquipment').value=`${selectedEquip.floor} · ${selectedEquip.name}${displayEquipmentCode(selectedEquip)?' ('+displayEquipmentCode(selectedEquip)+')':''}`;document.getElementById('newStatus').value=getStatus(selectedEquip);document.getElementById('workText').value='';document.getElementById('operator').value='';document.getElementById('psChuteNumber').value='';document.querySelectorAll('input[name="psReason"]').forEach(x=>x.checked=false);document.getElementById('psOtherDetail').value='';togglePSOther();updateReasonLabel();document.getElementById('statusModal').classList.add('show');}
+function selectEquipment(id){selectedEquip=equipment.find(e=>e.id===id);closeModal('equipmentModal');document.getElementById('selectedEquipment').value=`${selectedEquip.floor} · ${selectedEquip.name}${displayEquipmentCode(selectedEquip)?' ('+displayEquipmentCode(selectedEquip)+')':''}`;document.getElementById('newStatus').value=getStatus(selectedEquip);document.getElementById('workText').value='';document.getElementById('psChuteNumber').value='';document.querySelectorAll('input[name="psReason"]').forEach(x=>x.checked=false);document.getElementById('psOtherDetail').value='';togglePSOther();updateReasonLabel();document.getElementById('statusModal').classList.add('show');}
 function updateReasonLabel(){let s=document.getElementById('newStatus').value;document.getElementById('reasonLabel').textContent=(s==='예방'?'예방 정비 내용':'작업 내용')+' (선택)';document.getElementById('workText').placeholder='작업 내용은 필요할 경우 입력해 주세요.';const isPS=!!selectedEquip&&['PS-01','PS-02'].includes(selectedEquip.id);document.getElementById('genericWorkField').style.display=isPS?'none':'block';document.getElementById('psWorkField').style.display=isPS?'block':'none';document.querySelectorAll('#statusChoiceGrid .status-choice').forEach(b=>{const active=b.dataset.status===s;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',active?'true':'false');});}
 
 function togglePSOther(){const checked=Array.from(document.querySelectorAll('input[name="psReason"]')).some(x=>x.checked&&x.value==='기타');document.getElementById('psOtherDetailWrap').style.display=checked?'block':'none';if(!checked)document.getElementById('psOtherDetail').value='';updatePSWorkDetail();}
@@ -874,7 +881,7 @@ async function saveStatus(){
  const saveButton=document.querySelector('#statusModal .modal-actions .primary');
  if(saveButton){saveButton.disabled=true;saveButton.textContent='저장 중...';}
  const type=next==='중지'?'가동 중지':next==='점검'?'점검 / 정비':next==='예방'?'예방 정비':'정상 복구';
- const log={id:Date.now(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type,detail,operator:document.getElementById('operator').value.trim()};
+ const log={id:Date.now(),time:now().toISOString(),floor:selectedEquip.floor,equipment:selectedEquip.name,equipmentId:selectedEquip.id,prev:statusLabel(prev),status:statusLabel(next),type,detail,operator:'',registrantName:getRegistrantName()};
  log.eventId=makeEventId();
  try{
   await persistEquipmentStatus(selectedEquip.id,next,log);
@@ -899,7 +906,7 @@ async function toggleSorter(){
  sorterCommitBusy=true;
  const previous={...state.sorter};
  const next={done:completing,day:state.sorter.day||dateKey(now())};
- const sorterLog={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'1층',equipment:'B/S',equipmentId:'BS-01',prev:completing?'완료 전':'완료',status:completing?'완료':'완료 전',type:completing?'소터작업 완료':'소터작업 취소',detail:completing?'당일 소터작업 완료 처리':'당일 소터작업 완료 처리 취소',operator:''};
+ const sorterLog={id:Date.now(),eventId:makeEventId(),time:now().toISOString(),floor:'1층',equipment:'B/S',equipmentId:'BS-01',prev:completing?'완료 전':'완료',status:completing?'완료':'완료 전',type:completing?'소터작업 완료':'소터작업 취소',detail:completing?'당일 소터작업 완료 처리':'당일 소터작업 완료 처리 취소',operator:'',registrantName:getRegistrantName()};
  try{
   await persistSorterState(next,state.workflow,sorterLog);
   state.sorter=next;state.logs.unshift(sorterLog);save();
@@ -930,8 +937,8 @@ function cleanLogDetail(value){
  }catch(_){}
  return raw;
 }
-function renderLogs(){document.getElementById('resultCount').textContent=`총 ${filteredLogs.length}건`;let body=document.getElementById('historyRows');if(!filteredLogs.length){body.innerHTML='<tr><td colspan="7" class="empty">조회된 이력이 없습니다.</td></tr>';return;}body.innerHTML=filteredLogs.map((x,i)=>`<tr onclick="showDetail(${x.id})" style="cursor:pointer"><td>${filteredLogs.length-i}</td><td>${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</td><td>${x.floor}</td><td><b>${x.equipment}</b></td><td><span class="status-pill ${x.type==='가동 중지'?'s-red':x.type==='점검 / 정비'?'s-yellow':'s-green'}">${x.type}</span></td><td class="detail">${escapeHtml(cleanLogDetail(x.detail)||'-')}</td><td>${escapeHtml(x.operator||'-')}</td></tr>`).join('');}
-function showDetail(id){let x=state.logs.find(a=>a.id===id);if(!x)return;document.getElementById('detailContent').innerHTML=`<div class="panel"><b>${x.floor} · ${x.equipment}</b><p>일시: ${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</p><p>작업 종류: ${x.type}</p><p>변경 전: ${x.prev||'-'} → 변경 후: ${x.status||'-'}</p><hr><b>상세 내용</b><p>${escapeHtml(cleanLogDetail(x.detail)||'-')}</p><p>작업자: ${escapeHtml(x.operator||'-')}</p></div>`;document.getElementById('detailModal').classList.add('show');}
+function renderLogs(){document.getElementById('resultCount').textContent=`총 ${filteredLogs.length}건`;let body=document.getElementById('historyRows');if(!filteredLogs.length){body.innerHTML='<tr><td colspan="7" class="empty">조회된 이력이 없습니다.</td></tr>';return;}body.innerHTML=filteredLogs.map((x,i)=>`<tr onclick="showDetail(${x.id})" style="cursor:pointer"><td>${filteredLogs.length-i}</td><td>${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</td><td>${x.floor}</td><td><b>${x.equipment}</b></td><td><span class="status-pill ${x.type==='가동 중지'?'s-red':x.type==='점검 / 정비'?'s-yellow':'s-green'}">${x.type}</span></td><td class="detail">${escapeHtml(cleanLogDetail(x.detail)||'-')}</td><td>${escapeHtml(x.registrantName||x.operator||'-')}</td></tr>`).join('');}
+function showDetail(id){let x=state.logs.find(a=>a.id===id);if(!x)return;document.getElementById('detailContent').innerHTML=`<div class="panel"><b>${x.floor} · ${x.equipment}</b><p>일시: ${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</p><p>작업 종류: ${x.type}</p><p>변경 전: ${x.prev||'-'} → 변경 후: ${x.status||'-'}</p><hr><b>상세 내용</b><p>${escapeHtml(cleanLogDetail(x.detail)||'-')}</p><p>등록자: ${escapeHtml(x.registrantName||x.operator||'-')}</p></div>`;document.getElementById('detailModal').classList.add('show');}
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function currentMonthStart(){let d=now();return new Date(d.getFullYear(),d.getMonth(),1);}
 function clampCalendarMonth(d){let max=currentMonthStart();return new Date(d.getFullYear(),d.getMonth(),1)>max?max:new Date(d.getFullYear(),d.getMonth(),1);}
@@ -996,7 +1003,7 @@ function preset(p){
  else if(p==='lastmonth'){s=new Date(e.getFullYear(),e.getMonth()-1,1);e=new Date(e.getFullYear(),e.getMonth(),0);}
  calStart=dateKey(s);calEnd=dateKey(e);setCalendarRangeMonths(s,e);
 }
-function exportCSV(){let rows=[['No','일시','층','설비','고유번호','작업 종류','상세 내용','작업자'],...filteredLogs.map((x,i)=>[filteredLogs.length-i,new Date(x.time).toLocaleString('ko-KR'),x.floor,x.equipment,x.equipmentId,x.type,cleanLogDetail(x.detail),x.operator||''])];let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='설비이력_'+dateKey(now())+'.csv';a.click();URL.revokeObjectURL(url);}
+function exportCSV(){let rows=[['No','일시','층','설비','고유번호','작업 종류','상세 내용','등록자'],...filteredLogs.map((x,i)=>[filteredLogs.length-i,new Date(x.time).toLocaleString('ko-KR'),x.floor,x.equipment,x.equipmentId,x.type,cleanLogDetail(x.detail),x.registrantName||x.operator||''])];let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='설비이력_'+dateKey(now())+'.csv';a.click();URL.revokeObjectURL(url);}
 updateKpis();refreshWorkflow();initFilters();renderEquipmentMarkers();
 syncFloorMarkerLayers();renderEquipmentMarkers();
 // iOS 홈 화면 웹앱은 백그라운드 복귀 시 window.resize 없이 표시 영역이 바뀌는 경우가 있어
@@ -1033,6 +1040,7 @@ if('ResizeObserver' in window){
  const img=document.getElementById(id)?.querySelector('img');
  if(img){if(!img.complete)img.addEventListener('load',scheduleFloorMarkerSync,{once:true});else scheduleFloorMarkerSync();}
 });
+requireRegistrantName();
 initSupabaseRealtime();
 </script>
 
@@ -1097,8 +1105,18 @@ initSupabaseRealtime();
  window.exitAdmin=function(){window.adminAuthenticated=false;$('adminOverlay').classList.remove('show');};
  function showAdmin(title,html){$('adminTitle').textContent=title;$('adminContent').innerHTML=html;$('adminOverlay').classList.add('show');const close=$('adminCloseBtn');if(close){close.textContent=title==='관리자 모드'?'나가기':'닫기';close.onclick=title==='관리자 모드'?exitAdmin:closeAdmin;}}
  window.openAdminHome=function(){showAdmin('관리자 모드',`<div class="admin-grid"><button class="admin-tile" onclick="adminHistory()">🗂 이력 관리 및 삭제<small>기간·설비별 검색 및 다중 삭제</small></button><button class="admin-tile" onclick="adminStats()">📊 통계 및 엑셀 다운로드<small>설비별 현황과 월별 작업 추이</small></button><button class="admin-tile" onclick="adminPassword()">🔐 비밀번호 변경<small>관리자 로그인 비밀번호 설정</small></button><button class="admin-tile" onclick="adminHistoryExport()">⇩ 전체 이력 다운로드<small>전체 작업 이력을 엑셀로 저장</small></button></div>`);};
- window.adminHistory=function(){const d=now(),first=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),today=dateKey(d);showAdmin('이력 관리 및 삭제',`<div class="admin-filters"><label>시작일 <input type="date" id="ahStart" value="${first}"></label><label>종료일 <input type="date" id="ahEnd" value="${today}"></label><select id="ahEquip"><option value="전체">전체 설비</option>${equipment.map(e=>`<option value="${e.id}">${e.floor} ${e.name}</option>`).join('')}</select><select id="ahType"><option value="전체">전체 유형</option>${['정상 복구','점검 / 정비','가동 중지','예방 정비','소터작업 완료','소터작업 취소'].map(t=>`<option>${t}</option>`).join('')}</select><button onclick="renderAdminHistory()">검색</button></div><div class="admin-row"><label><input type="checkbox" id="ahAll" onchange="document.querySelectorAll('.ah-check').forEach(x=>x.checked=this.checked)"> 전체 선택</label><button onclick="deleteAdminSelected()">선택 이력 삭제</button><span id="ahCount" class="admin-note"></span></div><div class="admin-scroll"><table class="admin-table"><thead><tr><th>No</th><th>선택</th><th>일시</th><th>설비</th><th>유형</th><th>내용</th></tr></thead><tbody id="ahRows"></tbody></table></div>`);renderAdminHistory();};
- window.renderAdminHistory=function(){const s=$('ahStart').value,e=$('ahEnd').value,eq=$('ahEquip').value,t=$('ahType').value;window.adminFiltered=(state.logs||[]).filter(x=>(!s||x.time.slice(0,10)>=s)&&(!e||x.time.slice(0,10)<=e)&&(eq==='전체'||x.equipmentId===eq)&&(t==='전체'||x.type===t)).sort((a,b)=>b.time.localeCompare(a.time));$('ahCount').textContent=`검색 ${adminFiltered.length}건`;$('ahRows').innerHTML=adminFiltered.map((x,i)=>`<tr><td>${i+1}</td><td><input class="ah-check" type="checkbox" value="${x.id}"></td><td>${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</td><td>${escapeHtml(x.equipment||'')}</td><td>${escapeHtml(x.type||'')}</td><td>${escapeHtml(x.detail||'')}</td></tr>`).join('')||'<tr><td colspan="6">조회된 이력이 없습니다.</td></tr>';};
+ window.adminHistory=function(){const d=now(),first=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),today=dateKey(d);showAdmin('이력 관리 및 삭제',`<div class="admin-filters"><label>시작일 <input type="date" id="ahStart" value="${first}"></label><label>종료일 <input type="date" id="ahEnd" value="${today}"></label><select id="ahEquip"><option value="전체">전체 설비</option>${equipment.map(e=>`<option value="${e.id}">${e.floor} ${e.name}</option>`).join('')}</select><select id="ahType"><option value="전체">전체 유형</option>${['정상 복구','점검 / 정비','가동 중지','예방 정비','소터작업 완료','소터작업 취소'].map(t=>`<option>${t}</option>`).join('')}</select><button onclick="renderAdminHistory()">검색</button></div><div class="admin-row"><label><input type="checkbox" id="ahAll" onchange="document.querySelectorAll('.ah-check').forEach(x=>x.checked=this.checked)"> 전체 선택</label><button onclick="deleteAdminSelected()">선택 이력 삭제</button><span id="ahCount" class="admin-note"></span></div><div class="admin-scroll"><table class="admin-table"><thead><tr><th>No</th><th>선택</th><th>일시</th><th>설비</th><th>유형</th><th>내용</th><th>등록자</th><th>수정</th></tr></thead><tbody id="ahRows"></tbody></table></div>`);renderAdminHistory();};
+ window.renderAdminHistory=function(){const s=$('ahStart').value,e=$('ahEnd').value,eq=$('ahEquip').value,t=$('ahType').value;window.adminFiltered=(state.logs||[]).filter(x=>(!s||x.time.slice(0,10)>=s)&&(!e||x.time.slice(0,10)<=e)&&(eq==='전체'||x.equipmentId===eq)&&(t==='전체'||x.type===t)).sort((a,b)=>b.time.localeCompare(a.time));$('ahCount').textContent=`검색 ${adminFiltered.length}건`;$('ahRows').innerHTML=adminFiltered.map((x,i)=>`<tr><td>${i+1}</td><td><input class="ah-check" type="checkbox" value="${x.id}"></td><td>${new Date(x.time).toLocaleString('ko-KR',{hour12:false})}</td><td>${escapeHtml(x.equipment||'')}</td><td>${escapeHtml(x.type||'')}</td><td>${escapeHtml(x.detail||'')}</td><td>${escapeHtml(x.registrantName||x.operator||'-')}</td><td><button type="button" onclick="editLogRegistrant('${String(x.id).replace(/'/g,'')}')">등록자 수정</button></td></tr>`).join('')||'<tr><td colspan="8">조회된 이력이 없습니다.</td></tr>';};
+ window.editLogRegistrant=async function(logId){
+  const log=(state.logs||[]).find(x=>String(x.id)===String(logId));if(!log){alert('선택한 이력을 찾을 수 없습니다.');return;}
+  const nextName=window.prompt('변경할 등록자 이름을 입력해 주세요.',log.registrantName||'');if(nextName===null)return;if(!nextName.trim()){alert('등록자 이름을 입력해 주세요.');return;}
+  const password=window.prompt('등록자 수정 권한 확인을 위해 관리자 비밀번호를 입력해 주세요.');if(password===null)return;if(!password){alert('관리자 비밀번호를 입력해 주세요.');return;}
+  try{
+   const {data,error}=await supabaseClient.rpc('update_shipping_log_registrant',{p_password:password,p_log_id:Number(logId),p_new_registrant_name:nextName.trim()});
+   if(error)throw error;if(data!==true)throw new Error('등록자 수정이 승인되지 않았습니다. 비밀번호 또는 이력 정보를 확인해 주세요.');
+   await hydrateFromSupabase();renderAdminHistory();showToast('등록자가 수정되었습니다. 수정 이력이 감사 로그에 기록되었습니다.');
+  }catch(err){console.error('등록자 수정 실패:',err);alert('등록자를 수정하지 못했습니다.\n오류: '+(err.message||'알 수 없는 오류'));}
+ };
  window.deleteAdminSelected=async function(){
   const ids=[...document.querySelectorAll('.ah-check:checked')].map(x=>String(x.value));
   if(!ids.length){alert('삭제할 이력을 선택해 주세요.');return;}
@@ -1137,7 +1155,7 @@ initSupabaseRealtime();
  window.adminStats=function(){const d=now(),first=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),today=dateKey(d);showAdmin('통계 및 엑셀 다운로드',`<div class="admin-filters"><label>시작일 <input type="date" id="asStart" value="${first}"></label><label>종료일 <input type="date" id="asEnd" value="${today}"></label><button onclick="renderAdminStats()">통계 조회</button><button onclick="downloadAdminStats()">⇩ 통계 엑셀 다운로드</button></div><div id="adminStatsBody"></div>`);renderAdminStats();};
  window.renderAdminStats=function(){const s=$('asStart').value,e=$('asEnd').value;const logs=state.logs.filter(x=>(!s||x.time.slice(0,10)>=s)&&(!e||x.time.slice(0,10)<=e));const types=['가동 중지','점검 / 정비','정상 복구','예방 정비'];const count=t=>logs.filter(x=>x.type===t).length;let html=`<div class="admin-kpis"><div class="admin-kpi">전체 이력<b>${logs.length}건</b></div><div class="admin-kpi">가동 중지<b>${count('가동 중지')}회</b></div><div class="admin-kpi">예방 정비<b>${count('예방 정비')}회</b></div></div><div class="admin-section"><h3>설비별 현황</h3>`;equipment.forEach(eq=>{const n=logs.filter(x=>x.equipmentId===(eq.code||eq.id));const vals=types.map(t=>n.filter(x=>x.type===t).length);html+=`<div class="admin-section"><b>${eq.floor} · ${eq.name}</b>${types.map((t,i)=>`<div class="admin-chart-row"><span>${t}</span><div class="admin-bar"><i style="width:${n.length?vals[i]/n.length*100:0}%"></i></div><b>${vals[i]}</b></div>`).join('')}</div>`;});html+='</div><div class="admin-section"><h3>월별 추이</h3>';const months={};logs.forEach(x=>{const m=x.time.slice(0,7);months[m]=months[m]||{};months[m][x.type]=(months[m][x.type]||0)+1;});html+=`<div class="admin-scroll"><table class="admin-table"><thead><tr><th>월</th>${types.map(t=>`<th>${t}</th>`).join('')}<th>합계</th></tr></thead><tbody>${Object.keys(months).sort().map(m=>`<tr><td>${m}</td>${types.map(t=>`<td>${months[m][t]||0}</td>`).join('')}<td>${Object.values(months[m]).reduce((a,b)=>a+b,0)}</td></tr>`).join('')||'<tr><td colspan="6">조회된 이력이 없습니다.</td></tr>'}</tbody></table></div></div>`;$('adminStatsBody').innerHTML=html;window.adminStatsData={logs,months,types};};
  window.downloadAdminStats=function(){const d=window.adminStatsData;if(!d){renderAdminStats();return;}const rows=[['구분','설비/월','정상 복구','점검 정비','가동 중지','예방 정비','합계']];equipment.forEach(eq=>{const a=d.logs.filter(x=>x.equipmentId===(eq.code||eq.id));const c=d.types.map(t=>a.filter(x=>x.type===t).length);rows.push(['설비별',eq.floor+' '+eq.name,...c,c.reduce((x,y)=>x+y,0)]);});Object.keys(d.months).sort().forEach(m=>{const c=d.types.map(t=>d.months[m][t]||0);rows.push(['월별',m,...c,c.reduce((x,y)=>x+y,0)]);});rows.push(['종합','전체',...d.types.map(t=>d.logs.filter(x=>x.type===t).length),d.logs.length]);downloadCsv(rows,'설비통계.csv');};
- window.adminHistoryExport=function(){const rows=[['일시','층','설비','설비ID','작업유형','상세내용','작업자'],...state.logs.map(x=>[x.time,x.floor,x.equipment,x.equipmentId,x.type,x.detail,x.operator])];downloadCsv(rows,'전체이력.csv');};
+ window.adminHistoryExport=function(){const rows=[['일시','층','설비','설비ID','작업유형','상세내용','등록자'],...state.logs.map(x=>[x.time,x.floor,x.equipment,x.equipmentId,x.type,x.detail,x.registrantName||x.operator||''])];downloadCsv(rows,'전체이력.csv');};
  function downloadCsv(rows,name){const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
  window.adminPassword=function(){showAdmin('비밀번호 변경',`<div class="admin-section"><label>현재 비밀번호 <input id="apOld" type="password" inputmode="numeric"></label></div><div class="admin-section"><label>새 비밀번호 <input id="apNew" type="password" inputmode="numeric"></label></div><div class="admin-section"><label>새 비밀번호 확인 <input id="apConfirm" type="password" inputmode="numeric"></label></div><button onclick="saveAdminPassword()">비밀번호 변경</button>`);};
  window.saveAdminPassword=async function(){const a=$('apOld').value,b=$('apNew').value,c=$('apConfirm').value;if(!supabaseClient){alert('서버에 연결되어 있지 않습니다. 비밀번호를 변경할 수 없습니다.');return;}if(b.length<4){alert('새 비밀번호는 4자리 이상 입력해 주세요.');return;}if(b.length>12||!/^\d+$/.test(b)){alert('새 비밀번호는 숫자 4~12자리로 입력해 주세요.');return;}if(b!==c){alert('새 비밀번호가 일치하지 않습니다.');return;}try{const {data,error}=await supabaseClient.rpc('change_shipping_admin_password',{p_current_password:a,p_new_password:b});if(error)throw error;if(data!==true){alert('현재 비밀번호가 올바르지 않습니다.');return;}alert('관리자 비밀번호가 서버에 저장되었습니다. 모든 기기에서 동일한 비밀번호가 적용됩니다.');openAdminHome();}catch(err){console.error('관리자 비밀번호 변경 실패:',err);alert('서버에 비밀번호를 저장하지 못했습니다.\nSupabase 관리자 비밀번호 설정 SQL이 적용되어 있는지 확인해 주세요.');}};
@@ -1597,7 +1615,7 @@ function closeEquipmentFullscreen(){
   if(!isPC())return;
   const f=Array.isArray(row.floors)?row.floors:[];
   const t=Array.isArray(row.incident_types)?row.incident_types:[];
-  $('emergencyAlertMeta').textContent='발생 위치: '+f.join(', ')+'  |  사고 유형: '+t.join(', ');
+  $('emergencyAlertMeta').textContent='발생 위치: '+f.join(', ')+'  |  사고 유형: '+t.join(', ')+(row.created_by_name?'\n등록자: '+row.created_by_name:'')+(row.released_by_name?'\n해제자: '+row.released_by_name:'');
   screen.classList.add('show');
   if(String(row.id)!==String(lastAnnouncedId)){lastAnnouncedId=row.id;announceEmergencyTwice();}
  }
@@ -1638,7 +1656,7 @@ function closeEquipmentFullscreen(){
   if(!detail){alert('상세 내역을 입력해 주세요.');$('emergencyDetail').focus();return;}
   const btn=$('emergencySubmitBtn');emergencyBusy=true;btn.disabled=true;btn.textContent='등록 중...';
   try{
-   const {data,error}=await supabaseClient.rpc('create_shipping_emergency',{p_floors:selectedFloors,p_incident_types:selectedTypes,p_victim_name:victim,p_detail:detail});
+   const {data,error}=await supabaseClient.rpc('create_shipping_emergency',{p_floors:selectedFloors,p_incident_types:selectedTypes,p_victim_name:victim,p_detail:detail,p_created_by_name:getRegistrantName()});
    if(error)throw error;
    const row=Array.isArray(data)?data[0]:data;
    if(!row||!row.id)throw new Error('서버에서 긴급 상황 등록 결과를 확인하지 못했습니다.');
@@ -1653,7 +1671,7 @@ function closeEquipmentFullscreen(){
   if(!supabaseClient||!serverReady){alert('서버 연결이 끊겨 긴급 상황을 해제할 수 없습니다.');return;}
   const btn=$('emergencyReleaseBtn');emergencyBusy=true;btn.disabled=true;btn.textContent='해제 처리 중...';
   try{
-   const {data,error}=await supabaseClient.rpc('release_shipping_emergency',{p_emergency_id:activeEmergency.id});
+   const {data,error}=await supabaseClient.rpc('release_shipping_emergency',{p_emergency_id:activeEmergency.id,p_released_by_name:getRegistrantName()});
    if(error)throw error;
    if(data!==true)throw new Error('해제할 긴급 상황을 확인하지 못했습니다.');
    activeEmergency=null;$('emergencyAlertScreen').classList.remove('show');
