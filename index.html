@@ -418,7 +418,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.87</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.88</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -545,7 +545,34 @@ let state=JSON.parse(localStorage.getItem(key)||'{}');
 state.statuses=state.statuses||{};state.logs=state.logs||[];state.sorter=state.sorter||{done:false,day:''};state.workflow=state.workflow||{day:'',morningStarted:false,mainStarted:false,shipmentDone:false};
 const USER_NAME_KEY='cheonan_shipping_user_name_v1';
 function getRegistrantName(){return (localStorage.getItem(USER_NAME_KEY)||'').trim();}
-function requireRegistrantName(){let name=getRegistrantName();while(!name){name=(window.prompt('사용자 이름을 등록해 주세요.\n이 기기에서 설비·소터·긴급 상황 이력에 자동 기록됩니다.')||'').trim();if(!name){if(!confirm('사용자 이름이 없으면 이력에 등록자를 기록할 수 없습니다. 다시 입력하시겠습니까?')){name='미등록 사용자';break;}}}localStorage.setItem(USER_NAME_KEY,name);return name;}
+function requireRegistrantName(){const name=getRegistrantName();if(!name)throw new Error('먼저 이 기기의 사용자 이름을 등록해 주세요.');return name;}
+function showRegistrantSetup(){
+ if(getRegistrantName()){initSupabaseRealtime();return;}
+ const overlay=document.createElement('div');
+ overlay.id='requiredRegistrantOverlay';
+ overlay.innerHTML=`<div class="required-registrant-card" role="dialog" aria-modal="true" aria-labelledby="requiredRegistrantTitle">
+   <h2 id="requiredRegistrantTitle">사용자 이름 등록</h2>
+   <p>이 기기에서 작업한 이력에 등록자 이름이 자동으로 기록됩니다.</p>
+   <label for="requiredRegistrantInput">사용자 이름</label>
+   <input id="requiredRegistrantInput" type="text" maxlength="40" autocomplete="name" placeholder="이름을 입력해 주세요">
+   <div id="requiredRegistrantError" role="alert"></div>
+   <button id="requiredRegistrantSave" type="button">등록하고 시작하기</button>
+   <small>이름 등록 전에는 시스템을 사용할 수 없습니다.</small>
+ </div>`;
+ document.body.appendChild(overlay);
+ const input=overlay.querySelector('#requiredRegistrantInput');
+ const saveName=()=>{
+  const name=input.value.trim();
+  if(!name){overlay.querySelector('#requiredRegistrantError').textContent='사용자 이름을 입력해 주세요.';input.focus();return;}
+  setRegistrantName(name);
+  overlay.remove();
+  initSupabaseRealtime();
+ };
+ overlay.querySelector('#requiredRegistrantSave').addEventListener('click',saveName);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')saveName();});
+ document.addEventListener('keydown',function blockEscape(e){if(overlay.isConnected&&e.key==='Escape'){e.preventDefault();e.stopPropagation();}},true);
+ setTimeout(()=>input.focus(),80);
+}
 function setRegistrantName(name){name=String(name||'').trim();if(!name)throw new Error('사용자 이름을 입력해 주세요.');localStorage.setItem(USER_NAME_KEY,name);return name;}
 
 let selectedEquip=null,calStart=null,calEnd=null,calViewA=new Date(now().getFullYear(),now().getMonth(),1),calViewB=new Date(now().getFullYear(),now().getMonth(),1);let filteredLogs=[];
@@ -1041,8 +1068,7 @@ if('ResizeObserver' in window){
  const img=document.getElementById(id)?.querySelector('img');
  if(img){if(!img.complete)img.addEventListener('load',scheduleFloorMarkerSync,{once:true});else scheduleFloorMarkerSync();}
 });
-requireRegistrantName();
-initSupabaseRealtime();
+showRegistrantSetup();
 </script>
 
 <style>
@@ -1751,3 +1777,16 @@ function closeEquipmentFullscreen(){
 </style>
 
 </body></html>
+<style>
+/* v1.3.88: 필수 사용자 등록 모달 - 닫기/건너뛰기 불가 */
+#requiredRegistrantOverlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,24,50,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#requiredRegistrantOverlay .required-registrant-card{width:min(100%,460px);box-sizing:border-box;background:#fff;color:#102b50;border-radius:22px;padding:28px 24px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+#requiredRegistrantOverlay h2{margin:0 0 12px;font-size:25px}
+#requiredRegistrantOverlay p{margin:0 0 22px;line-height:1.55;color:#52647a}
+#requiredRegistrantOverlay label{display:block;font-weight:700;margin-bottom:8px}
+#requiredRegistrantOverlay input{width:100%;box-sizing:border-box;border:1.5px solid #b8cce8;border-radius:12px;padding:15px;font-size:18px;outline:none}
+#requiredRegistrantOverlay input:focus{border-color:#0756b8;box-shadow:0 0 0 3px rgba(7,86,184,.12)}
+#requiredRegistrantOverlay #requiredRegistrantError{min-height:22px;margin-top:7px;color:#c62828;font-size:13px}
+#requiredRegistrantOverlay button{width:100%;border:0;border-radius:12px;background:#0756b8;color:#fff;font-size:17px;font-weight:700;padding:15px;margin-top:8px}
+#requiredRegistrantOverlay small{display:block;text-align:center;color:#758398;margin-top:14px}
+</style>
