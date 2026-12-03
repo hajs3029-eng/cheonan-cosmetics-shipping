@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>천안화장품물류팀 출하 모니터링 시스템</title>
+<title>천안화장품물류팀 통합 관제 시스템</title>
 <meta name="theme-color" content="#062b58">
 <meta name="application-name" content="출하 모니터링">
 <meta name="apple-mobile-web-app-title" content="출하 모니터링">
@@ -340,11 +340,84 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  if(standalone) document.documentElement.classList.add('is-standalone');
 })();
 </script>
+
+<style id="emergency-feature-styles">
+/* v1.3.80 긴급 상황 신고 UI: 재해자 성명 위, 상세 내역 아래 세로 배치 */
+.brand small{font-size:13px}
+.emergency-open-btn{width:100%;height:72px;min-height:72px;border:0;border-radius:13px;background:linear-gradient(110deg,#d92323,#a80e18);color:#fff;font-size:clamp(16px,1.12vw,21px);font-weight:900;cursor:pointer;box-shadow:0 3px 9px #a719192e;white-space:nowrap}
+.emergency-open-btn:hover{background:linear-gradient(110deg,#ee3030,#b5121d)}
+.emergency-modal-back{position:fixed;inset:0;z-index:15000;background:#061a33a8;display:none;align-items:center;justify-content:center;padding:18px}
+.emergency-modal-back.show{display:flex}
+.emergency-modal{width:min(900px,100%);max-height:92vh;background:#fff;color:#142b4a;border-radius:20px;box-shadow:0 20px 70px #00152d66;display:flex;flex-direction:column;overflow:hidden}
+.emergency-modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #e0e8f3;flex:0 0 auto}
+.emergency-modal-head h2{font-size:23px;margin:0;font-weight:900}
+.emergency-x{border:0;background:#edf2f8;color:#243d5c;border-radius:9px;width:40px;height:40px;font-size:27px;cursor:pointer}
+.emergency-form-scroll{padding:8px 24px 18px;overflow:auto}
+.emergency-form-section{padding:15px 0;border-bottom:1px solid #e2eaf4}
+.emergency-form-section:last-child{border-bottom:0}
+.emergency-form-section h3{margin:0 0 12px;font-size:17px;font-weight:900}
+.emergency-form-section h3 small{font-size:12px;color:#72839a;font-weight:600;margin-left:6px}
+.emergency-choice-grid{display:grid;gap:9px}
+.emergency-floor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.emergency-type-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.emergency-choice{position:relative;cursor:pointer;min-width:0}
+.emergency-choice input{position:absolute;opacity:0;pointer-events:none}
+.emergency-choice span{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px;border:1px solid #c8d8ed;border-radius:10px;background:#f8fbff;color:#18375f;font-weight:850;text-align:center;transition:.15s}
+.emergency-choice input:checked+span{border:2px solid #075fc4;background:#e7f1ff;color:#064c9d;box-shadow:inset 0 0 0 1px #075fc422}
+.emergency-choice input:focus-visible+span{outline:3px solid #f4b942;outline-offset:2px}
+.emergency-detail-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.emergency-field{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:850}
+.emergency-field input,.emergency-field textarea{width:100%;border:1px solid #bfd0e6;border-radius:10px;padding:12px;color:#172b45;font:inherit;font-weight:500;font-size:15px;min-width:0}
+.emergency-field input{height:48px}.emergency-field textarea{min-height:128px;resize:vertical}
+.emergency-modal-actions{display:flex;justify-content:flex-end;gap:10px;padding:15px 24px;border-top:1px solid #e0e8f3;flex:0 0 auto}
+.emergency-modal-actions button{border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:900;cursor:pointer}
+.emergency-cancel{background:#edf2f8;color:#29415f}.emergency-submit{background:#bd1822;color:#fff}.emergency-submit:disabled,.emergency-release-btn:disabled{opacity:.55;cursor:wait}
+.emergency-alert-screen{display:none;position:fixed;inset:0;z-index:20000;background:#850b12;padding:14px;align-items:stretch;justify-content:stretch}
+.emergency-alert-screen.show{display:flex}
+.emergency-alert-frame{width:100%;height:100%;min-height:0;border:5px solid #ffcf24;border-radius:12px;background:radial-gradient(ellipse at center,#d51b24 0%,#a50912 70%,#74060c 100%);display:flex;flex-direction:column;justify-content:space-between;overflow:auto;box-shadow:inset 0 0 0 3px #6d090d,0 0 30px #0008}
+.emergency-hazard{height:20px;flex:0 0 20px;background:repeating-linear-gradient(135deg,#ffcf24 0 18px,#231b12 18px 36px)}
+.emergency-alert-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:22px;gap:8px}
+.emergency-alert-icon{font-size:clamp(52px,8vw,100px);line-height:1;text-shadow:0 4px 12px #500}
+.emergency-alert-title{font-size:clamp(42px,7vw,88px);font-weight:1000;letter-spacing:.02em;text-shadow:0 4px 12px #59070b}
+.emergency-alert-en{font-size:clamp(20px,3vw,38px);font-weight:900;color:#ffdf43;letter-spacing:.18em}
+.emergency-alert-message{margin:18px 0 8px;border:3px solid #fff;border-radius:18px;padding:22px 28px;font-size:clamp(23px,3.2vw,42px);font-weight:950;line-height:1.5;max-width:1100px;width:min(90%,1100px);background:#6f060b55}
+.emergency-alert-meta{font-size:clamp(14px,1.3vw,19px);font-weight:750;color:#ffe5e5;white-space:pre-wrap}
+.emergency-release-btn{margin-top:16px;border:0;border-radius:12px;background:#fff;color:#8e1118;padding:16px 34px;font-size:clamp(19px,2vw,26px);font-weight:950;cursor:pointer;box-shadow:0 4px 14px #4b000055}
+@media(min-width:1101px){
+ .side.sorter-panel{grid-template-columns:190px minmax(0,2.1fr) minmax(220px,1.2fr) 190px 190px}
+}
+@media(min-width:1101px) and (max-width:1450px){
+ .side.sorter-panel{grid-template-columns:145px minmax(0,1.65fr) minmax(155px,1fr) 145px 145px;gap:9px;padding:12px}
+ .emergency-open-btn{height:64px;min-height:64px;font-size:15px}
+}
+@media(max-width:1100px){
+ .side.sorter-panel{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .emergency-open-btn{order:4;width:100%;height:54px;min-height:54px;font-size:17px}
+ .history-btn{order:5}
+}
+@media(max-width:650px){
+ .emergency-modal-back{padding:8px;align-items:center}
+ .emergency-modal{max-height:94dvh;border-radius:15px}
+ .emergency-modal-head{padding:14px 16px}.emergency-modal-head h2{font-size:19px}
+ .emergency-form-scroll{padding:4px 15px 12px}
+ .emergency-form-section{padding:12px 0}
+ .emergency-form-section h3{font-size:15px}
+ .emergency-floor-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .emergency-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .emergency-choice span{min-height:43px;padding:8px 5px;font-size:14px}
+ .emergency-detail-grid{grid-template-columns:1fr;gap:11px}
+ .emergency-field input{height:44px}.emergency-field textarea{min-height:100px}
+ .emergency-modal-actions{padding:12px 15px}.emergency-modal-actions button{flex:1;padding:11px 8px;font-size:14px}
+}
+/* 긴급 전체 화면 알림은 PC에서만 표시 */
+@media(max-width:1100px){.emergency-alert-screen{display:none!important}}
+</style>
+
 </head>
 <body>
 <header>
- <div class="brand"><img class="mark" src="./logo-header.png" alt="출하 모니터링 로고"><div>천안화장품물류팀<small>출하 모니터링 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.78</small></span></div>
+ <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.80</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -357,6 +430,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
     <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()" disabled><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b></button>
    </div>
    <p class="workflow-note"><span style="color:#087a3d;font-weight:800">●</span> 평일(월~금) 07:00에 당일 출하작업 완료 상태가 초기화됩니다.<br><span style="color:#1765c5;font-weight:800">▶</span> 평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
+   <button type="button" class="emergency-open-btn" onclick="openEmergencyReport()">⚠ 긴급 상황 발생</button>
    <button class="history-btn" onclick="showHistory()">◷ 이력 조회</button>
   </aside>
   <section class="floors">
@@ -416,6 +490,44 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <div class="field ps-work-field" id="psWorkField" style="display:none"><label>작업 내용 (선택)</label><div class="ps-work-panel"><div class="ps-chute-area"><label for="psChuteNumber">슈트</label><input id="psChuteNumber" type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" placeholder="숫자" oninput="updatePSWorkDetail()"></div><div class="ps-reason-area"><div class="ps-reason-title">사유 (선택)</div><div class="ps-reason-options"><label><input type="checkbox" name="psReason" value="슈 탈락" onchange="togglePSOther();updatePSWorkDetail()"><span>슈 탈락</span></label><label><input type="checkbox" name="psReason" value="타이어 마모" onchange="togglePSOther();updatePSWorkDetail()"><span>타이어 마모</span></label><label><input type="checkbox" name="psReason" value="핀 뽑힘" onchange="togglePSOther();updatePSWorkDetail()"><span>핀 뽑힘</span></label><label><input type="checkbox" name="psReason" value="기타" onchange="togglePSOther();updatePSWorkDetail()"><span>기타</span></label></div><div class="ps-other-detail" id="psOtherDetailWrap" style="display:none"><input id="psOtherDetail" type="text" placeholder="상세 사유를 입력해 주세요." oninput="updatePSWorkDetail()"></div></div></div><textarea id="workText" class="ps-work-storage" aria-hidden="true" tabindex="-1"></textarea></div><div class="field"><label>작업자 (선택)</label><input id="operator" placeholder="작업자 이름"></div><div class="modal-actions"><button class="secondary" onclick="closeModal('statusModal')">취소</button><button class="primary" onclick="saveStatus()">저장</button></div></div></div>
 <div id="detailModal" class="modal-back"><div class="modal"><h2>이력 상세</h2><div id="detailContent"></div><div class="modal-actions"><button class="primary" onclick="closeModal('detailModal')">닫기</button></div></div></div>
 <div id="toast" class="toast"></div>
+
+<!-- 긴급 상황 등록 팝업: 발생 위치와 사고 유형은 복수 선택 -->
+<div class="emergency-modal-back" id="emergencyReportModal" onclick="if(event.target===this)closeEmergencyReport()">
+ <section class="emergency-modal" role="dialog" aria-modal="true" aria-labelledby="emergencyReportTitle">
+  <div class="emergency-modal-head"><h2 id="emergencyReportTitle">⚠ 긴급 상황 발생 등록</h2><button type="button" class="emergency-x" onclick="closeEmergencyReport()" aria-label="닫기">×</button></div>
+  <div class="emergency-form-scroll">
+   <section class="emergency-form-section"><h3>① 발생 위치 <small>복수 선택 가능</small></h3><div class="emergency-choice-grid emergency-floor-grid">
+    <label class="emergency-choice"><input type="checkbox" name="emergencyFloor" value="1층"><span>1층</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyFloor" value="3층"><span>3층</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyFloor" value="4층"><span>4층</span></label>
+   </div></section>
+   <section class="emergency-form-section"><h3>② 사고 유형 <small>복수 선택 가능</small></h3><div class="emergency-choice-grid emergency-type-grid">
+    <label class="emergency-choice"><input type="checkbox" name="emergencyType" value="화재"><span>🔥 화재</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyType" value="충돌"><span>충돌</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyType" value="추락"><span>추락</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyType" value="깔림"><span>깔림</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyType" value="한랭"><span>❄ 한랭</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyType" value="온열"><span>☀ 온열</span></label>
+    <label class="emergency-choice"><input type="checkbox" name="emergencyType" value="기타"><span>기타</span></label>
+   </div></section>
+   <section class="emergency-form-section"><h3>③ 세부 정보 입력</h3><div class="emergency-detail-grid">
+    <label class="emergency-field"><span>재해자 성명</span><input id="emergencyVictim" type="text" maxlength="300" placeholder="재해자 성명 (복수 입력 가능, 없으면 미입력)"></label>
+    <label class="emergency-field"><span>상세 내역</span><textarea id="emergencyDetail" rows="5" maxlength="3000" placeholder="사고 발생 경위와 현재 상황을 입력해 주세요."></textarea></label>
+   </div></section>
+  </div>
+  <div class="emergency-modal-actions"><button type="button" class="emergency-cancel" onclick="closeEmergencyReport()">취소</button><button type="button" class="emergency-submit" id="emergencySubmitBtn" onclick="submitEmergencyReport()">⚠ 긴급 상황 발생 등록</button></div>
+ </section>
+</div>
+
+<!-- PC 전용 긴급 전체 화면 알림 -->
+<div class="emergency-alert-screen" id="emergencyAlertScreen" aria-live="assertive" aria-modal="true" role="alertdialog">
+ <div class="emergency-alert-frame"><div class="emergency-hazard"></div><div class="emergency-alert-content">
+  <div class="emergency-alert-icon">⚠</div><div class="emergency-alert-title">긴급 상황 발생</div><div class="emergency-alert-en">EMERGENCY</div>
+  <div class="emergency-alert-message">전체 작업자는 즉시 작업을 중단하고<br>안전한 장소로 대피하십시오.</div>
+  <div class="emergency-alert-meta" id="emergencyAlertMeta"></div>
+  <button type="button" class="emergency-release-btn" id="emergencyReleaseBtn" onclick="releaseEmergency()">✓ 긴급 상황 해제</button>
+ </div><div class="emergency-hazard"></div></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
@@ -1398,6 +1510,101 @@ function closeEquipmentFullscreen(){
  if(typeof originalSave==='function'){
   window.saveStatus=function(){const target=typeof selectedEquip!=='undefined'?selectedEquip:null;if(target&&['PS-01','PS-02'].includes(target.id))updatePSWorkDetail();const before=target?getStatus(target):null;const next=document.getElementById('newStatus')?.value;const name=target?.name||'';const floor=target?.floor||'';const detail=document.getElementById('workText')?.value?.trim()||'';originalSave.apply(this,arguments);const after=target?getStatus(target):before;if(name&&next&&before!==after)announce(floor,name,next==='정상'?'정상 가동':next==='점검'?'점검 정비 중입니다':next==='중지'?'가동 중지':next==='예방'?'예방 정비':'상태 변경',detail);};
  }
+})();
+</script>
+
+
+<script>
+/* v1.3.79 긴급 상황 서버 등록/동기화. 모바일은 등록만 가능하고 경고 화면·음성은 PC 전용 */
+(function(){
+ const floors=['1층','3층','4층'];
+ const types=['화재','충돌','추락','깔림','한랭','온열','기타'];
+ const isPC=()=>window.matchMedia('(min-width:1101px)').matches;
+ let activeEmergency=null,lastAnnouncedId=null,emergencyBusy=false,emergencyPoll=null;
+ function $(id){return document.getElementById(id);}
+ function checked(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);}
+ function resetForm(){document.querySelectorAll('input[name="emergencyFloor"],input[name="emergencyType"]').forEach(x=>x.checked=false);$('emergencyVictim').value='';$('emergencyDetail').value='';}
+ window.openEmergencyReport=function(){if(!serverReady||!supabaseClient){alert('서버 연결이 확인되지 않아 긴급 상황을 등록할 수 없습니다. 연결 상태를 확인해 주세요.');return;}if(activeEmergency){alert('이미 긴급 상황이 발생한 상태입니다. 먼저 현재 긴급 상황을 확인해 주세요.');return;}resetForm();$('emergencyReportModal').classList.add('show');};
+ window.closeEmergencyReport=function(){$('emergencyReportModal').classList.remove('show');};
+ function renderEmergencyAlert(row){
+  activeEmergency=row||null;
+  const screen=$('emergencyAlertScreen');
+  if(!row){screen.classList.remove('show');return;}
+  if(!isPC())return;
+  const f=Array.isArray(row.floors)?row.floors:[];
+  const t=Array.isArray(row.incident_types)?row.incident_types:[];
+  $('emergencyAlertMeta').textContent='발생 위치: '+f.join(', ')+'  |  사고 유형: '+t.join(', ');
+  screen.classList.add('show');
+  if(String(row.id)!==String(lastAnnouncedId)){lastAnnouncedId=row.id;announceEmergencyTwice();}
+ }
+ function announceEmergencyTwice(){
+  try{
+   const settings=JSON.parse(localStorage.getItem('shippingMonitorVoiceSettings_v1')||'{}');
+   const volume=Math.max(0,Math.min(1,Number(settings.volume??70)/100));
+   const synth=window.speechSynthesis;
+   if(!synth||!window.SpeechSynthesisUtterance)return;
+   synth.cancel();
+   const phrase='긴급 상황이 발생했습니다. 전체 작업자는 즉시 작업을 중단하고 안전한 장소로 대피하십시오.';
+   let count=0;
+   const speakOnce=()=>{
+    if(count>=2)return;
+    const u=new SpeechSynthesisUtterance(phrase);u.lang='ko-KR';u.volume=volume;u.rate=1;u.pitch=1;
+    const voices=synth.getVoices?synth.getVoices():[];const korean=voices.find(v=>/^ko([-_]|$)/i.test(v.lang)||/한국어|Korean/i.test(v.name));if(korean)u.voice=korean;
+    count++;u.onend=()=>{if(count<2)setTimeout(speakOnce,450);};u.onerror=()=>{if(count<2)setTimeout(speakOnce,450);};synth.speak(u);
+   };
+   speakOnce();
+  }catch(e){console.warn('긴급 음성 안내 실패:',e);}
+ }
+ async function syncEmergency(){
+  if(!supabaseClient||!serverReady||emergencyBusy)return;
+  try{
+   const {data,error}=await supabaseClient.rpc('get_active_shipping_emergency');
+   if(error)throw error;
+   const row=Array.isArray(data)?data[0]:(data&&data.id?data:null);
+   if(row){renderEmergencyAlert(row);}else{activeEmergency=null;$('emergencyAlertScreen').classList.remove('show');}
+  }catch(err){console.warn('긴급 상황 동기화 실패:',err);}
+ }
+ window.submitEmergencyReport=async function(){
+  if(emergencyBusy)return;
+  if(!supabaseClient||!serverReady){alert('서버 연결이 끊겨 긴급 상황을 등록할 수 없습니다.');return;}
+  const selectedFloors=checked('emergencyFloor'),selectedTypes=checked('emergencyType');
+  const victim=$('emergencyVictim').value.trim(),detail=$('emergencyDetail').value.trim();
+  if(!selectedFloors.length){alert('발생 위치를 한 곳 이상 선택해 주세요.');return;}
+  if(!selectedTypes.length){alert('사고 유형을 한 가지 이상 선택해 주세요.');return;}
+  if(!detail){alert('상세 내역을 입력해 주세요.');$('emergencyDetail').focus();return;}
+  const btn=$('emergencySubmitBtn');emergencyBusy=true;btn.disabled=true;btn.textContent='등록 중...';
+  try{
+   const {data,error}=await supabaseClient.rpc('create_shipping_emergency',{p_floors:selectedFloors,p_incident_types:selectedTypes,p_victim_name:victim,p_detail:detail});
+   if(error)throw error;
+   const row=Array.isArray(data)?data[0]:data;
+   if(!row||!row.id)throw new Error('서버에서 긴급 상황 등록 결과를 확인하지 못했습니다.');
+   closeEmergencyReport();activeEmergency=row;renderEmergencyAlert(row);
+   alert('긴급 상황이 등록되었습니다. 연결된 PC에 경고가 표시됩니다.');
+  }catch(err){console.error('긴급 상황 등록 실패:',err);alert('긴급 상황을 서버에 등록하지 못했습니다.\n오류: '+(err.message||'알 수 없는 오류')+'\nSupabase 긴급 상황 설정 SQL을 먼저 실행해 주세요.');}
+  finally{emergencyBusy=false;btn.disabled=false;btn.textContent='⚠ 긴급 상황 발생 등록';}
+ };
+ window.releaseEmergency=async function(){
+  if(emergencyBusy||!activeEmergency)return;
+  if(!confirm('긴급 상황을 해제하시겠습니까? 해제 시 전체 PC의 긴급 경고가 종료됩니다.'))return;
+  if(!supabaseClient||!serverReady){alert('서버 연결이 끊겨 긴급 상황을 해제할 수 없습니다.');return;}
+  const btn=$('emergencyReleaseBtn');emergencyBusy=true;btn.disabled=true;btn.textContent='해제 처리 중...';
+  try{
+   const {data,error}=await supabaseClient.rpc('release_shipping_emergency',{p_emergency_id:activeEmergency.id});
+   if(error)throw error;
+   if(data!==true)throw new Error('해제할 긴급 상황을 확인하지 못했습니다.');
+   activeEmergency=null;$('emergencyAlertScreen').classList.remove('show');
+   if(window.speechSynthesis)window.speechSynthesis.cancel();
+   await syncEmergency();
+  }catch(err){console.error('긴급 상황 해제 실패:',err);alert('긴급 상황을 해제하지 못했습니다.\n오류: '+(err.message||'알 수 없는 오류'));}
+  finally{emergencyBusy=false;btn.disabled=false;btn.textContent='✓ 긴급 상황 해제';}
+ };
+ window.addEventListener('load',()=>{
+  syncEmergency();
+  emergencyPoll=setInterval(syncEmergency,3000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEmergency();});
+ });
+ window.addEventListener('resize',()=>{if(activeEmergency&&!isPC())$('emergencyAlertScreen').classList.remove('show');else if(activeEmergency&&isPC())$('emergencyAlertScreen').classList.add('show');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('emergencyReportModal').classList.contains('show'))closeEmergencyReport();});
 })();
 </script>
 
