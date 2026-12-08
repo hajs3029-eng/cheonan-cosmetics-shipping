@@ -418,7 +418,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.94</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.96</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -430,7 +430,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
     <button type="button" class="workflow-item state-idle" id="mainWorkflow" onclick="startMainWork()" disabled><span class="workflow-light" aria-hidden="true"></span><b>메인 작업</b></button>
     <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()" disabled><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b></button>
    </div>
-   <p class="workflow-note"><span style="color:#087a3d;font-weight:800">●</span> 평일(월~금) 07:00에 당일 출하작업 완료 상태가 초기화됩니다.<br><span style="color:#1765c5;font-weight:800">▶</span> 평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
+   <p class="workflow-note"><span style="color:#087a3d;font-weight:800">●</span> 평일(월~금) 07:00에 출하작업 완료 처리된 경우 작업 상태가 초기화됩니다.<br><span style="color:#1765c5;font-weight:800">▶</span> 평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
    <button type="button" class="emergency-open-btn" onclick="openEmergencyReport()">⚠ 긴급 상황 발생</button>
    <button class="history-btn" onclick="showHistory()">◷ 이력 조회</button>
   </aside>
@@ -802,24 +802,10 @@ function showStatusList(status){
 function updateKpis(){let c={정상:0,점검:0,중지:0,예방:0};equipment.forEach(e=>{const st=getStatus(e);if(c[st]!==undefined)c[st]++;});document.getElementById('normalCount').textContent=`${c.정상} 건`;document.getElementById('yellowCount').textContent=`${c.점검} 건`;document.getElementById('redCount').textContent=`${c.중지} 건`;const p=document.getElementById('preventiveCount');if(p)p.textContent=`${c.예방} 건`;}
 function isWeekday(d){return d.getDay()>=1&&d.getDay()<=5;}
 function ensureWorkflowDay(){
- const d=now(),today=dateKey(d);
- if(!serverReady||workflowCommitBusy)return;
- if(state.workflow.day!==today){
-  const next={day:today,morningStarted:false,mainStarted:false,shipmentDone:false};
-  workflowCommitBusy=true;
-  persistWorkflowState(next,state.sorter).then(()=>{state.workflow=next;save();refreshWorkflow();})
-   .catch(err=>{console.error('출하 작업 일일 초기화 실패:',err);showToast('서버 연결이 확인되지 않아 작업 상태를 초기화하지 못했습니다.');})
-   .finally(()=>{workflowCommitBusy=false;});
-  return;
- }
- if(isWeekday(d)&&d.getHours()>=9&&!state.workflow.morningStarted){
-  const next={...state.workflow,morningStarted:true};
-  const log={id:Date.now(),eventId:makeEventId(),time:d.toISOString(),floor:'전체',equipment:'출하 작업',equipmentId:'WORKFLOW',prev:'대기',status:'오전 작업 진행 중',type:'오전 작업 자동 시작',detail:'평일 오전 09:00 자동 시작',operator:'',registrantName:getRegistrantName()};
-  workflowCommitBusy=true;
-  (async()=>{await persistWorkflowState(next,state.sorter);await persistWorkflowLog(log);state.workflow=next;state.logs.unshift(log);save();refreshWorkflow();})()
-   .catch(err=>{console.error('오전 작업 자동 시작 서버 저장 실패:',err);showToast('서버 연결 문제로 오전 작업 자동 시작을 처리하지 못했습니다.');})
-   .finally(()=>{workflowCommitBusy=false;});
- }
+ // 작업 흐름 상태는 날짜가 바뀌었다는 이유만으로 초기화하지 않습니다.
+ // 당일 출하작업 완료(shipmentDone) 처리된 경우에만
+ // Supabase 서버가 다음 평일 07:00(KST)에 초기화합니다.
+ // 미완료 작업은 다음 날에도 이어지며, 09:00 자동 시작이 덮어쓰지 않습니다.
 }
 function refreshWorkflow(){
  ensureWorkflowDay();
