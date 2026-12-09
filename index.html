@@ -418,7 +418,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
 <body>
 <header>
  <div class="brand"><img class="mark" src="./logo-header.png" alt="통합 관제 시스템 로고"><div>천안화장품물류팀<small>통합 관제 시스템</small></div></div>
- <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.96</small></span></div>
+ <div class="headright"><span class="system" data-connection="local"><i class="dot"></i><span class="connection-lines"><span>로컬 연결</span><span>서버 미연결</span></span></span><span class="head-meta"><span id="clock"></span><small class="version">버전 v1.3.97</small></span></div>
 </header>
 <main>
 <section id="homeView" class="home-view">
@@ -431,6 +431,7 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
     <button type="button" class="workflow-item state-idle" id="shipmentWorkflow" onclick="completeShipment()" disabled><span class="workflow-light" aria-hidden="true"></span><b>당일 출하작업 완료</b></button>
    </div>
    <p class="workflow-note"><span style="color:#087a3d;font-weight:800">●</span> 평일(월~금) 07:00에 출하작업 완료 처리된 경우 작업 상태가 초기화됩니다.<br><span style="color:#1765c5;font-weight:800">▶</span> 평일(월~금) 09:00에 오전 작업이 자동으로 시작됩니다.</p>
+   <button type="button" class="maintenance-open-btn" onclick="openMaintenanceView()">🛠 정비 예약</button>
    <button type="button" class="emergency-open-btn" onclick="openEmergencyReport()">⚠ 긴급 상황 발생</button>
    <button class="history-btn" onclick="showHistory()">◷ 이력 조회</button>
   </aside>
@@ -458,6 +459,11 @@ button{font-family:inherit}.history-view{display:none}.history-view.active{displ
  </div>
 </section>
 
+<section id="maintenanceView" class="history-view">
+ <div class="toolbar"><button class="navbtn" onclick="showHome()">⌂ 메인 화면</button><button class="navbtn active">🛠 정비 예약</button></div>
+ <div class="panel"><div class="result-head"><strong>정비 예약 현황</strong><button class="searchbtn" type="button" onclick="openMaintenanceForm()">＋ 정비 예약 등록</button></div>
+ <p class="admin-note">예약일 오전 9시(서버 시간)에 연결된 PC 전체에 알림이 표시됩니다.</p><div id="maintenanceRows" class="maintenance-list"><div class="empty">예약 정보를 불러오는 중입니다.</div></div></div>
+</section>
 <section id="historyView" class="history-view">
  <div class="toolbar"><button class="navbtn" onclick="showHome()">⌂ 메인 화면</button><button class="navbtn active">◷ 이력 조회</button></div>
  <div class="panel">
@@ -1831,6 +1837,56 @@ function closeEquipmentFullscreen(){
  #statusModal .status-section-divider{margin:19px 0 16px}
 }
 </style>
+
+
+<style id="maintenance-v1397-style">
+.maintenance-open-btn{width:100%;height:58px;min-height:58px;border:0;border-radius:13px;background:linear-gradient(110deg,#1768c9,#06438e);color:#fff;font-size:clamp(16px,1.05vw,20px);font-weight:900;cursor:pointer;box-shadow:0 3px 9px #174f9828}
+@media(max-width:1100px){.maintenance-open-btn{order:3;height:52px;min-height:52px;font-size:17px}}
+.maintenance-list{display:grid;gap:10px}.maintenance-day{border:1px solid #c8d9ef;border-radius:12px;padding:13px;background:#fbfdff}.maintenance-day h4{margin:0 0 9px;color:#123c70;font-size:17px}.maintenance-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border:1px solid #e0e9f5;border-radius:10px;background:white;margin-top:7px}.maintenance-card b{display:block}.maintenance-card small{display:block;color:#60748f;margin-top:4px}.maintenance-actions{display:flex;gap:6px;flex-wrap:wrap}.maintenance-actions button{border:1px solid #c4d4e9;border-radius:8px;background:#f2f6fc;padding:7px 10px;font-weight:800;cursor:pointer}.maintenance-actions .danger{background:#fff0f0;color:#b4232b;border-color:#f0c5c5}
+.maintenance-form-back{position:fixed;inset:0;z-index:18000;background:#061b35a8;display:none;align-items:center;justify-content:center;padding:16px}.maintenance-form-back.show{display:flex}.maintenance-form{width:min(620px,100%);max-height:92vh;overflow:auto;background:white;border-radius:17px;padding:22px;box-shadow:0 15px 60px #00152c55}.maintenance-form h2{margin:0 0 16px}.maintenance-form label{display:block;font-weight:850;margin:12px 0 6px}.maintenance-form input,.maintenance-form select,.maintenance-form textarea{width:100%;border:1px solid #bfd0e6;border-radius:9px;padding:11px;font:inherit}.maintenance-form textarea{min-height:110px}.maintenance-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.maintenance-alert{display:none;position:fixed;inset:0;z-index:22000;background:#10294deF;align-items:center;justify-content:center;padding:20px}.maintenance-alert.show{display:flex}.maintenance-alert-card{width:min(900px,100%);max-height:90vh;overflow:auto;background:white;border:5px solid #f2b632;border-radius:18px;padding:26px;text-align:center;box-shadow:0 15px 60px #0007}.maintenance-alert-card h2{font-size:clamp(28px,4vw,48px);color:#a45a00;margin:0 0 10px}.maintenance-alert-items{display:grid;gap:9px;text-align:left;margin:18px 0}.maintenance-alert-item{background:#fff7e5;border:1px solid #f0d39a;border-radius:10px;padding:12px}.maintenance-alert-card button{background:#0756bd;color:white;border:0;border-radius:10px;padding:14px 32px;font-weight:900;font-size:20px;cursor:pointer}
+@media(max-width:1100px){.maintenance-alert{display:none!important}}
+@media(max-width:650px){.maintenance-form{padding:16px}.maintenance-card{align-items:flex-start;flex-direction:column}}
+</style>
+<div class="maintenance-form-back" id="maintenanceFormBack" onclick="if(event.target===this)closeMaintenanceForm()"><section class="maintenance-form" role="dialog" aria-modal="true"><h2 id="maintenanceFormTitle">정비 예약 등록</h2>
+<label for="maintenanceDate">정비 예정일</label><input id="maintenanceDate" type="date" min="">
+<label for="maintenanceEquipment">대상 설비</label><select id="maintenanceEquipment"><option value="">설비 선택</option></select>
+<label for="maintenanceDetail">정비 내용</label><textarea id="maintenanceDetail" maxlength="3000" placeholder="예정된 정비 내용을 입력해 주세요."></textarea>
+<div class="maintenance-form-actions"><button class="secondary" type="button" onclick="closeMaintenanceForm()">취소</button><button class="primary" type="button" id="maintenanceSaveBtn" onclick="saveMaintenanceReservation()">저장</button></div></section></div>
+<div class="maintenance-alert" id="maintenanceAlertScreen" role="alertdialog" aria-modal="true"><section class="maintenance-alert-card"><h2>🛠 정비 예약 알림</h2><p>오늘 예정된 정비 작업입니다.</p><div class="maintenance-alert-items" id="maintenanceAlertItems"></div><button type="button" onclick="ackMaintenanceAlert()">✓ 확인</button></section></div>
+<script>
+/* v1.3.97 정비 예약/전 PC 알림 및 관리자 이력 편집 */
+(function(){
+ const $=id=>document.getElementById(id);
+ const RPC=(name,args)=>supabaseClient.rpc(name,args);
+ let editReservationId=null, maintenanceAlertId=null, maintenancePoll=null;
+ const deviceName=()=>{try{return getRegistrantName()||'미등록 사용자'}catch(e){return '미등록 사용자'}};
+ const esc=v=>typeof escapeHtml==='function'?escapeHtml(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function serverDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+ function ensureConnected(){if(!supabaseClient||!serverReady)throw new Error('서버 연결이 확인되지 않았습니다.');}
+ function initEquipSelect(){const el=$('maintenanceEquipment');if(!el)return;el.innerHTML='<option value="">설비 선택</option>'+equipment.map(e=>`<option value="${esc(e.id)}">${esc(e.floor+' · '+e.name)}</option>`).join('');}
+ window.openMaintenanceView=async function(){ $('homeView').classList.add('hidden');$('historyView').classList.remove('active');$('maintenanceView').classList.add('active');await loadMaintenanceReservations();window.scrollTo({top:0,left:0,behavior:'instant'});};
+ window.showHome=function(){ $('historyView').classList.remove('active');$('maintenanceView')?.classList.remove('active');$('homeView').classList.remove('hidden');};
+ window.openMaintenanceForm=function(row=null){try{ensureConnected();}catch(e){alert(e.message);return;}editReservationId=row?.id??null;initEquipSelect();$('maintenanceFormTitle').textContent=row?'정비 예약 수정':'정비 예약 등록';$('maintenanceDate').min=serverDateKey();$('maintenanceDate').value=row?.scheduled_date||serverDateKey();$('maintenanceEquipment').value=row?.equipment_id||'';$('maintenanceDetail').value=row?.detail||'';$('maintenanceFormBack').classList.add('show');};
+ window.closeMaintenanceForm=function(){$('maintenanceFormBack').classList.remove('show');};
+ window.saveMaintenanceReservation=async function(){try{ensureConnected();const date=$('maintenanceDate').value,eid=$('maintenanceEquipment').value,detail=$('maintenanceDetail').value.trim();if(!date||date<serverDateKey())throw new Error('오늘 이후 날짜를 달력에서 선택해 주세요.');if(!eid)throw new Error('대상 설비를 선택해 주세요.');if(!detail)throw new Error('정비 내용을 입력해 주세요.');const eq=equipment.find(x=>x.id===eid);const args={p_scheduled_date:date,p_equipment_id:eid,p_equipment_name:eq?eq.floor+' '+eq.name:eid,p_detail:detail,p_registrant_name:deviceName()};let result;if(editReservationId){args.p_password=window.adminSessionPassword;args.p_reservation_id=editReservationId;result=await RPC('update_shipping_maintenance_reservation',args);}else{result=await RPC('create_shipping_maintenance_reservation',args);}if(result.error)throw result.error;if(result.data!==true && !result.data)throw new Error('서버에서 저장을 확인하지 못했습니다.');closeMaintenanceForm();await loadMaintenanceReservations();alert('정비 예약을 저장했습니다.');}catch(e){alert('정비 예약을 저장하지 못했습니다.\\n'+(e.message||e));}};
+ window.loadMaintenanceReservations=async function(){const box=$('maintenanceRows');if(!box)return;try{ensureConnected();const {data,error}=await RPC('list_shipping_maintenance_reservations',{});if(error)throw error;const rows=Array.isArray(data)?data:[];const grouped={};rows.forEach(r=>(grouped[r.scheduled_date]??=[]).push(r));const isAdmin=!!window.adminAuthenticated;box.innerHTML=Object.keys(grouped).sort().map(day=>`<section class="maintenance-day"><h4>📅 ${day}</h4>${grouped[day].map(r=>`<div class="maintenance-card"><div><b>${esc(r.equipment_name)}</b><small>${esc(r.detail)} · 등록자 ${esc(r.registrant_name||'-')}</small></div>${isAdmin?`<div class="maintenance-actions"><button onclick="editMaintenanceById(${Number(r.id)})">수정</button><button class="danger" onclick="deleteMaintenanceById(${Number(r.id)})">삭제</button></div>`:''}</div>`).join('')}</section>`).join('')||'<div class="empty">등록된 정비 예약이 없습니다.</div>';}catch(e){box.innerHTML=`<div class="empty">예약 조회 실패: ${esc(e.message||e)}<br>Supabase 정비 예약 SQL을 먼저 실행해 주세요.</div>`;}};
+ window.editMaintenanceById=async function(id){try{if(!window.adminAuthenticated||!window.adminSessionPassword)throw new Error('관리자 로그인이 필요합니다.');const {data,error}=await RPC('get_shipping_maintenance_reservation',{p_reservation_id:id,p_password:window.adminSessionPassword});if(error)throw error;if(!data)throw new Error('예약을 찾을 수 없습니다.');window.openMaintenanceForm(data);}catch(e){alert(e.message||e);}};
+ window.deleteMaintenanceById=async function(id){if(!window.adminAuthenticated||!window.adminSessionPassword){alert('관리자 로그인이 필요합니다.');return;}if(!confirm('선택한 정비 예약을 삭제할까요?'))return;try{const {data,error}=await RPC('delete_shipping_maintenance_reservation',{p_reservation_id:id,p_password:window.adminSessionPassword});if(error)throw error;if(data!==true)throw new Error('삭제 권한을 확인하지 못했습니다.');await loadMaintenanceReservations();}catch(e){alert('삭제 실패: '+(e.message||e));}};
+ async function pollMaintenanceAlert(){if(!supabaseClient||!serverReady||!window.matchMedia('(min-width:1101px)').matches)return;try{const {data,error}=await RPC('get_active_shipping_maintenance_alert',{});if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(row&&row.id){if(maintenanceAlertId!==row.id){maintenanceAlertId=row.id;renderMaintenanceAlert(row);}}else{maintenanceAlertId=null;$('maintenanceAlertScreen').classList.remove('show');}}catch(e){console.warn('정비 알림 동기화 실패',e);}}
+ function renderMaintenanceAlert(row){const items=Array.isArray(row.reservations)?row.reservations:[];$('maintenanceAlertItems').innerHTML=items.map(r=>`<div class="maintenance-alert-item"><b>${esc(r.equipment_name)}</b><br>${esc(r.detail)}</div>`).join('');$('maintenanceAlertScreen').classList.add('show');try{if(window.speechSynthesis){speechSynthesis.cancel();const text=items.map(r=>`${r.equipment_name}. ${r.detail}`).join('. ');const u=new SpeechSynthesisUtterance(`정비 예약 알림입니다. ${row.alert_date} ${text} 정비가 예정되어 있습니다.`);u.lang='ko-KR';speechSynthesis.speak(u);}}catch(e){}}
+ window.ackMaintenanceAlert=async function(){try{ensureConnected();if(!maintenanceAlertId)return;const {data,error}=await RPC('ack_shipping_maintenance_alert',{p_alert_id:maintenanceAlertId,p_acknowledged_by:deviceName()});if(error)throw error;if(data!==true)throw new Error('알림 해제를 확인하지 못했습니다.');$('maintenanceAlertScreen').classList.remove('show');maintenanceAlertId=null;if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){alert('알림 해제 실패: '+(e.message||e));}};
+ // 관리자 화면에 예약 관리 진입 추가
+ const oldOpenAdminHome=window.openAdminHome;
+ if(typeof oldOpenAdminHome==='function'){window.openAdminHome=function(){oldOpenAdminHome();const grid=document.querySelector('#adminContent .admin-grid');if(grid&&!grid.querySelector('[data-maintenance-admin]')){const b=document.createElement('button');b.className='admin-tile';b.dataset.maintenanceAdmin='1';b.innerHTML='🛠 정비 예약 관리<small>등록된 예약 수정 및 삭제</small>';b.onclick=()=>{$('adminOverlay').classList.remove('show');window.adminAuthenticated=true;openMaintenanceView();};grid.appendChild(b);}};}
+ // 이력 수정은 등록자/설비/상태/내용/일시를 한 번에 변경하고 서버 감사 로그에 남깁니다.
+ const oldRenderAdminHistory=window.renderAdminHistory;
+ if(typeof oldRenderAdminHistory==='function'){window.renderAdminHistory=function(){oldRenderAdminHistory();document.querySelectorAll('#ahRows tr').forEach((tr,i)=>{const btn=tr.querySelector('button');if(btn){btn.textContent='이력 수정';btn.onclick=()=>window.editFullShippingLog(window.adminFiltered[i]?.id);}});};}
+ window.editFullShippingLog=async function(id){const log=(state.logs||[]).find(x=>String(x.id)===String(id));if(!log)return alert('이력을 찾을 수 없습니다.');if(!window.adminAuthenticated||!window.adminSessionPassword)return alert('관리자 로그인이 필요합니다.');const time=log.time?new Date(log.time):new Date();const local=new Date(time.getTime()-time.getTimezoneOffset()*60000).toISOString().slice(0,16);const eqOpts=equipment.map(e=>`<option value="${esc(e.id)}" ${e.id===log.equipmentId?'selected':''}>${esc(e.floor+' '+e.name)}</option>`).join('');const statusOpts=['정상 복구','점검 / 정비','가동 중지','예방 정비','소터작업 완료','소터작업 취소','오전 작업 자동 시작','메인 작업 시작','당일 출하작업 완료'].map(v=>`<option ${v===log.type?'selected':''}>${esc(v)}</option>`).join('');const dlg=document.createElement('div');dlg.className='maintenance-form-back show';dlg.style.zIndex='23000';dlg.innerHTML=`<section class="maintenance-form"><h2>이력 수정</h2><label>등록자</label><input id="fleRegistrant" value="${esc(log.registrantName||'')}"><label>설비</label><select id="fleEquip">${eqOpts}</select><label>작업 종류 / 상태</label><select id="fleType">${statusOpts}</select><label>작업 내용 및 사유</label><textarea id="fleDetail">${esc(log.detail||'')}</textarea><label>발생 일시</label><input id="fleTime" type="datetime-local" value="${local}"><div class="maintenance-form-actions"><button class="secondary" id="fleCancel">취소</button><button class="primary" id="fleSave">저장</button></div></section>`;document.body.appendChild(dlg);dlg.querySelector('#fleCancel').onclick=()=>dlg.remove();dlg.querySelector('#fleSave').onclick=async()=>{try{const e=equipment.find(x=>x.id===dlg.querySelector('#fleEquip').value);const {data,error}=await RPC('update_shipping_equipment_log_full',{p_password:window.adminSessionPassword,p_log_id:Number(id),p_new_registrant_name:dlg.querySelector('#fleRegistrant').value.trim(),p_new_equipment_id:e?.id||log.equipmentId,p_new_equipment_name:e?e.floor+' '+e.name:log.equipment,p_new_status:dlg.querySelector('#fleType').value,p_new_detail:dlg.querySelector('#fleDetail').value,p_new_occurred_at:new Date(dlg.querySelector('#fleTime').value).toISOString()});if(error)throw error;if(data!==true)throw new Error('관리자 인증 또는 수정 대상 확인 실패');dlg.remove();await hydrateFromSupabase();renderAdminHistory();showToast('이력을 수정하고 변경 기록을 저장했습니다.');}catch(err){alert('이력 수정 실패: '+(err.message||err));}};};
+ document.addEventListener('DOMContentLoaded',()=>{pollMaintenanceAlert();maintenancePoll=setInterval(pollMaintenanceAlert,3000);});
+ window.addEventListener('load',()=>{pollMaintenanceAlert();});
+})();
+</script>
 
 </body></html>
 <style>
